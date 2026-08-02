@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Manage Inventory</title>
+    <!-- Include Supabase Core SDK Package -->
+        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <style>
+        body { font-family: sans-serif; background: #f5f5f5; padding: 25px; margin: 0; }
+        .nav-header { max-width: 900px; margin: 0 auto 20px auto; display: flex; justify-content: space-between; align-items: center; }
+        .nav-links a { margin-right: 15px; text-decoration: none; color: #3498db; font-weight: bold; }
+        .grid-container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+        .item-row { background: white; padding: 15px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .item-info { display: flex; align-items: center; gap: 15px; }
+        .item-info img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; background: #eee; }
+        .item-details h4 { margin: 0 0 4px 0; color: #333; }
+        .item-details span { font-size: 13px; color: #777; background: #eee; padding: 2px 6px; border-radius: 4px; }
+        .item-actions { display: flex; align-items: center; gap: 20px; }
+        
+        /* Styled Toggle Switch CSS styling markup element triggers */
+        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 24px; }
+        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
+        input:checked + .slider { background-color: #2ed573; }
+        input:checked + .slider:before { transform: translateX(22px); }
+        
+        .del-btn { background: #ff4757; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
+        .del-btn:hover { background: #e03d4b; }
+        .status-txt { font-size: 13px; font-weight: bold; min-width: 90px; text-align: right; }
+        .online { color: #2ed573; }
+        .offline { color: #888; }
+    </style>
+</head>
+<body>
+
+    <div class="nav-header">
+        <h2>Menu Management Portal</h2>
+        <div class="nav-links">
+            <a href="menu_upload.html">+ Add New Item</a>
+            <a href="#" onclick="logOutAdmin(); return false;" style="color:#e74c3c;">Logout</a>
+        </div>
+    </div>
+
+    <!-- Container where the management grid feeds dynamically -->
+    <div id="managementGrid" class="grid-container">
+        <p style="text-align:center; color:#666;">Synchronizing live inventory data...</p>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://obymshlkusqcpbjntvck.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_bhfbBdHHr2xXHJvXg8H1xg_lpEgJ2uH';
+        let _supabase;
+
+        // Force browser token session authentication checks on layout initialization load
+        window.addEventListener('load', async () => {
+            if (typeof supabase !== 'undefined') {
+                _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                
+                const { data: { session } } = await _supabase.auth.getSession();
+                if (!session) {
+                    alert("Unauthorized access attempt. Redirecting back to login screen window.");
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                // Fetch inventory array lists 
+                fetchInventoryItems();
+            }
+        });
+
+        // 1. Download and Render ALL database records regardless of current availability settings
+        async function fetchInventoryItems() {
+            if (!_supabase) return;
+
+            const { data: items, error } = await _supabase
+                .from('menu')
+                .select('*')
+                .order('title', { ascending: true }); // Alphabetical sorting matching product rules safely
+
+            if (error) return console.error("Error reading database files:", error);
+
+            const grid = document.getElementById('managementGrid');
+            grid.innerHTML = '';
+
+            if (items.length === 0) {
+                grid.innerHTML = '<p style="text-align:center;color:#999;padding:20px;">No products found in your database. Click "+ Add New Item" above to begin.</p>';
+                return;
+            }
+
+            items.forEach(item => {
+                const isChecked = item.available ? 'checked' : '';
+                const statusClass = item.available ? 'online' : 'offline';
+                const statusLabel = item.available ? 'Available Today' : 'Hidden / Sold Out';
+
+                const rowMarkup = `
+                    <div class="item-row" id="row-${item.id}">
+                        <div class="item-info">
+                            <img src="${item.img}" alt="${item.title}">
+                            <div class="item-details">
+                                <h4>${item.title}</h4>
+                                <span>${item.cat}</span> • <strong>${item.price}</strong>
+                            </div>
+                        </div>
+                        <div class="item-actions">
+                            <div class="status-txt ${statusClass}" id="status-text-${item.id}">${statusLabel}</div>
+                            <!-- Live Toggle Switch -->
+                            <label class="switch">
+                                <input type="checkbox" ${isChecked} onchange="toggleAvailability('${item.id}', this)">
+                                <span class="slider"></span>
+                            </label>
+                            <!-- Delete Button -->
+                            <button class="del-btn" onclick="deleteMenuItem('${item.id}', '${item.title}')">Delete</button>
+                        </div>
+                    </div>
+                `;
+                grid.insertAdjacentHTML('beforeend', rowMarkup);
+            });
+        }
+
+        // 2. Toggle Availability Live Without Page Refresh
+        async function toggleAvailability(id, checkboxElement) {
+            const isNowAvailable = checkboxElement.checked;
+            const textLabel = document.getElementById(`status-text-${id}`);
+
+            const { error } = await _supabase
+                .from('menu')
+                .update({ available: isNowAvailable })
+                .eq('id', id);
+
+            if (error) {
+                alert("Could not update item availability status: " + error.message);
+                checkboxElement.checked = !isNowAvailable; // Revert change if database returns an error
+                return;
+            }
+
+            // Instantly update visual status labels locally on the page
+            if (isNowAvailable) {
+                textLabel.textContent = "Available Today";
+                textLabel.className = "status-txt online";
+            } else {
+                textLabel.textContent = "Hidden / Sold Out";
+                textLabel.className = "status-txt offline";
+            }
+        }
+
+        // 3. Delete Menu Item Row Handler With Confirmation Dialog Prompt
+        async function deleteMenuItem(id, title) {
+            const userConfirmed = confirm(`Are you absolutely sure you want to permanently delete "${title}"? This action will also wipe out its associated food image from cloud storage.`);
+            if (!userConfirmed) return;
+
+            try {
+                // 1. Fetch the targeted item first to get its stored image URL asset
+                const { data: itemData, error: fetchError } = await _supabase
+                    .from('menu')
+                    .select('img')
+                    .eq('id', id)
+                    .single(); // Grabs just the single matching data row package
+
+                if (fetchError) throw new Error("Could not find the product record matching this ID: " + fetchError.message);
+
+                // 2. Extract the file name string from the public storage URL
+                if (itemData && itemData.img) {
+                    const imgUrl = itemData.img;
+                    
+                    // Splits the URL path segments to isolate the unique file name at the end
+                    // Example URL: https://.../storage/v1/object/public/menu-images/17198304-burger.jpg
+                    const urlParts = imgUrl.split('/');
+                    const fileName = urlParts[urlParts.length - 1];
+
+                    if (fileName) {
+                        console.log(`Attempting to purge cloud image file: ${fileName}`);
+                        
+                        // Trigger a delete request to clear out space in your bucket storage
+                        const { error: storageDeleteError } = await _supabase.storage
+                            .from('menu-images')
+                            .remove([fileName]); // Expects an array listing target files
+
+                        if (storageDeleteError) {
+                            console.warn("Storage warning: Could not find or delete the file from your bucket folder. Proceeding with database cleanup. Details: ", storageDeleteError.message);
+                        } else {
+                            console.log("Image asset successfully deleted from storage bucket storage space.");
+                        }
+                    }
+                }
+
+                // 3. Drop the primary text data row record from your database menu table
+                const { error: dbDeleteError } = await _supabase
+                    .from('menu')
+                    .delete()
+                    .eq('id', id);
+
+                if (dbDeleteError) throw dbDeleteError;
+
+                // Animate and remove the layout row container smoothly from the browser dashboard
+                const targetRow = document.getElementById(`row-${id}`);
+                if (targetRow) {
+                    targetRow.style.transition = '0.3s';
+                    targetRow.style.opacity = '0';
+                    setTimeout(() => targetRow.remove(), 300);
+                }
+                
+                alert(`"${title}" and its photo asset have been successfully deleted.`);
+
+            } catch (err) {
+                alert("Operation Failed: " + err.message);
+                console.error(err);
+            }
+        }
+        // Logout execution block
+        async function logOutAdmin() {
+            if (_supabase) {
+                await _supabase.auth.signOut();
+                window.location.href = 'login.html';
+            }
+        }
+
+    </script>
+</body>
+</html>

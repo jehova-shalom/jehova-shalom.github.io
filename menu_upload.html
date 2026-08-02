@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Admin - Upload Product</title>
+    <!-- CDN is placed at the top with a defer rule to load securely -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <style>
+        body { font-family: sans-serif; background: #f5f5f5; padding: 30px; }
+        .nav-header {  margin: 0 auto 20px auto; display: flex; flex-direction: column; justify-content: space-between; align-items: flex-end; }
+        .nav-links a { margin-right: 15px; text-decoration: none; color: #3498db; font-weight: bold; }
+        form { background: white; max-width: 500px; margin: 0 auto; padding: 20px; border-radius: 8px; display: flex; flex-direction: column; gap: 12px; box-shadow: 0 4px 6px rgba(0,0,0,0.1); }
+        input, textarea, select { padding: 10px; border: 1px solid #ddd; border-radius: 4px; font-size: 14px; }
+        button { background: #2ed573; color: white; border: none; padding: 12px; border-radius: 4px; font-weight: bold; cursor: pointer; }
+        button:disabled { background: #ccc; }
+        .logout-btn { background: #e74c3c; max-width: 100px; margin: 15px auto 0 auto; padding: 8px; font-size: 12px; }
+    </style>
+</head>
+<body>
+    <div class="nav-header">
+        <div class="nav-links">
+            <a href="manage.html">Manage Items</a>
+            <a href="#" onclick="logOutAdmin(); return false;" style="color:#e74c3c;">Logout</a>
+        </div>
+    </div>
+
+    <form id="uploadForm">
+        <h2>Add New Menu Item</h2>
+        <input type="text" id="title" placeholder="Title (e.g., Classic Smash Burger)" required />
+        <select id="cat" required>
+            <option value="" disabled selected>Select Category</option>
+            <option value="bakery">Bakery</option>
+            <option value="starter">Starter</option>
+            <option value="main_course">Main Course</option>
+            <option value="drinks">Drinks</option>
+            <option value="snack">Snacks</option>
+        </select>    
+        <input type="text" id="price" placeholder="Price (e.g., ₹14.99)" required />
+        <input type="text" id="old" placeholder="Old Price (e.g., ₹18.99)" />
+        <input type="text" id="rating" placeholder="Rating (e.g., 4.9)" required />
+        <input type="text" id="reviews" placeholder="Reviews Count (e.g., 128)" required />
+        <input type="text" id="cal" placeholder="Calories (e.g., 620)" required />
+        <input type="text" id="time" placeholder="Time in mins (e.g., 12)" required />
+        <textarea id="desc" placeholder="Description..." rows="3" required></textarea>
+        <input type="text" id="tags" placeholder="Tags (Comma separated: Spicy,Bestseller,Beef)" required />
+        
+        <label>Upload Food Photo:</label>
+        <input type="file" id="photoFile" accept="image/*" required />
+        
+        <button type="submit" id="submitBtn">Publish Live</button>
+    </form>
+    <script>
+        const SUPABASE_URL = 'https://obymshlkusqcpbjntvck.supabase.co';
+        const SUPABASE_ANON_KEY = 'sb_publishable_bhfbBdHHr2xXHJvXg8H1xg_lpEgJ2uH';
+        let _supabase;
+
+        // FIXED STRUCTURE: Single load listener to check authentication and initialize client safely
+        window.addEventListener('load', async () => {
+            if (typeof supabase !== 'undefined') {
+                _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+                console.log("Supabase core library initialized.");
+                
+                // Security check for session token
+                const { data: { session } } = await _supabase.auth.getSession();
+                
+                if (!session) {
+                    alert("Access Denied. Redirecting to admin login screen...");
+                    window.location.href = 'login.html';
+                    return;
+                }
+                
+                console.log("Authenticated admin user session detected!");
+            } else {
+                console.error("Critical Error: The Supabase CDN script failed to load completely.");
+                alert("Could not load database client library. Check your internet connection.");
+            }
+        });
+
+        // FIXED STRUCTURE: Moved out of the load event so it attaches properly to the form element
+        document.getElementById('uploadForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            if (!_supabase) {
+                alert("Database engine is still initializing. Please wait a second and click publish again.");
+                return;
+            }
+
+            const btn = document.getElementById('submitBtn');
+            btn.disabled = true;
+            btn.innerText = "Processing Cloud Upload...";
+
+            try {
+                // Accessing index 0 directly for file target manipulation
+                const fileInput = document.getElementById('photoFile').files[0];
+                if (!fileInput) {
+                    alert("Please select an image file first.");
+                    return;
+                }
+
+                // 1. Generate unique file name and upload image to Supabase Bucket folder
+                const uniqueFileName = `${Date.now()}-${fileInput.name}`;
+                const { data: uploadData, error: uploadError } = await _supabase.storage
+                    .from('menu-images')
+                    .upload(uniqueFileName, fileInput);
+
+                if (uploadError) throw uploadError;
+
+                // 2. Fetch the newly created public link for the image file asset
+                const { data: urlData } = _supabase.storage
+                    .from('menu-images')
+                    .getPublicUrl(uniqueFileName);
+                    
+                const finalImgUrl = urlData.publicUrl;
+
+                // 3. Append data row object containing all variables to your database table
+                const { error: dbError } = await _supabase
+                    .from('menu')
+                    .insert([{
+                        img: finalImgUrl,
+                        title: document.getElementById('title').value,
+                        cat: document.getElementById('cat').value,
+                        price: document.getElementById('price').value,
+                        old: document.getElementById('old').value || "",
+                        rating: document.getElementById('rating').value,
+                        reviews: document.getElementById('reviews').value,
+                        cal: document.getElementById('cal').value,
+                        time: document.getElementById('time').value,
+                        desc: document.getElementById('desc').value,
+                        tags: document.getElementById('tags').value
+                    }]);
+
+                if (dbError) throw dbError;
+
+                alert('Product Published! It is instantly available on the website layout.');
+                this.reset();
+
+            } catch (err) {
+                alert('Database Error: ' + err.message);
+                console.error(err);
+            } finally {
+                btn.disabled = false;
+                btn.innerText = "Publish Live";
+            }
+        });
+
+        // Logout execution block
+        async function logOutAdmin() {
+            if (_supabase) {
+                await _supabase.auth.signOut();
+                window.location.href = 'login.html';
+            }
+        }
+    </script>
+</body>
+</html>
