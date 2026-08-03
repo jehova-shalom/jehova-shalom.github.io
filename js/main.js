@@ -4,6 +4,14 @@ AOS.init({
     offset: 55
 });
 
+// Hide preloader once DOM and all assets (images, CSS) are fully loaded
+window.addEventListener('load', function () {
+  const loader = document.getElementById('page-loader');
+  if (loader) {
+    loader.classList.add('fade-out');
+  }
+});
+
 /* NAVBAR SCROLL & ACTIVE LINK  */
 window.addEventListener('scroll', function() {
     document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);

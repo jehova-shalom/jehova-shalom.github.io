@@ -48,6 +48,43 @@ img {
   border-radius: 10px;
 }
 
+/* ==========================================
+   PAGE PRELOADER STYLES
+   ========================================== */
+#page-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background-color: #ffffff; /* Match your site background */
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: 99999; /* Stay on top of everything */
+  transition: opacity 0.4s ease, visibility 0.4s ease;
+}
+
+/* Spinner Animation */
+.loader-spinner {
+  width: 48px;
+  height: 48px;
+  border: 4px solid #f3f3f3;
+  border-top: 4px solid var(--primary, #00b050); /* Uses your primary green theme */
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+/* Hide State */
+#page-loader.fade-out {
+  opacity: 0;
+  visibility: hidden;
+}
+
+@keyframes spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
 /* ===================== TOP BAR ===================== */
 #topbar {
   background: #111;
@@ -61,6 +98,9 @@ img {
 #topbar span i {
   color: var(--accent-yellow);
   margin-right: 5px;
+}
+.top-contact span a{
+  color: #aaa;
 }
 #topbar .tsoc a {
   width: 27px;
@@ -1006,7 +1046,7 @@ section {
     backdrop-filter: blur(8px);
     
     display: flex !important;
-    justify-content: space-between !important;
+    justify-content: space-evenly !important;
     align-items: center !important;
     padding: 12px 20px !important;
     margin-bottom: 0 !important;

@@ -8,7 +8,7 @@
       <meta name="description" content="Jehova Salom - Fast Food & Restaurant HTML Template">
       <title>Jehova Salom - Fast Food & Restaurant HTML Template</title>
 
-      <link rel="icon" type="image/png" sizes="32x32" href="img/category/favicon-removebg-preview.png">
+      <link rel="icon" type="image/png" sizes="32x32" href="img/favicon.png">
 
       <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=Poppins:wght@300;400;500;600;700&family=Dancing+Script:wght@700&display=swap" rel="stylesheet"/>
       <!-- Bootstrap 5.3 -->
@@ -28,6 +28,10 @@
 
    </head>
    <body>
+      <!-- Page Preloader -->
+      <div id="page-loader">
+         <div class="loader-spinner"></div>
+      </div>
       <!-- ============================================================
          TOP BAR
          ============================================================ -->
@@ -35,12 +39,12 @@
          <div class="container">
             <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
                <div class="top-contact d-flex flex-wrap">
-                  <span><i class="fas fa-phone-alt"></i>+91 9876543210</span>
-                  <span><i class="fas fa-envelope"></i>jehovasalom@gmail.com</span>
-                  <span><i class="fas fa-map-marker-alt"></i>Suryanelli Rd, Suryanelli, Chinnakanal, Kerala 685618</span>
+                  <span><i class="fas fa-phone-alt"></i><a href="tel:+91 9188677105">+91 9188677105</a></span>
+                  <span><i class="fas fa-envelope"></i><a href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></span>
+                  <span><i class="fas fa-map-marker-alt"></i><a href="https://maps.app.goo.gl/6G6N65mDcvwyYgst8" target="_blank">Suryanelli Rd, Suryanelli, Chinnakanal, Kerala 685618</a></span>
                </div>
                <div class="d-flex align-items-center gap-3">
-                  <span class="ttag"><i class="fas fa-fire me-1"></i>Free Delivery Today!</span>
+                  <span class="ttag"><i class="fas fa-fire me-1"></i>Fast Preparation!</span>
                   <div class="tsoc">
                      <a href="#"><i class="fab fa-facebook-f"></i></a>
                      <a href="#"><i class="fab fa-instagram"></i></a>
@@ -483,7 +487,7 @@
                <h2 class="stitle">Meet Our Expert <span>Chefs</span></h2>
                <div class="sline"></div>
             </div>
-            <div class="row">
+            <div class="row justify-content-center">
                <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="0">
                   <div class="chcard">
                      <div class="chimg">
@@ -491,35 +495,9 @@
                         <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
                      </div>
                      <div class="chbody">
-                        <div class="chnm">Alice Mortal</div>
+                        <div class="chnm">Christraj</div>
                         <div class="chrole">Head Chef</div>
-                        <div class="chexp">12 years experience</div>
-                     </div>
-                  </div>
-               </div>
-               <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="80">
-                  <div class="chcard">
-                     <div class="chimg">
-                        <img src="img/chefs/2.jpg" alt=""/>
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                     </div>
-                     <div class="chbody">
-                        <div class="chnm">Michael Corn</div>
-                        <div class="chrole">Grill Master</div>
-                        <div class="chexp">8 years experience</div>
-                     </div>
-                  </div>
-               </div>
-               <div class="col-sm-6 col-lg-3" data-aos="fade-up" data-aos-delay="160">
-                  <div class="chcard">
-                     <div class="chimg">
-                        <img src="img/chefs/3.jpg" alt=""/>
-                        <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
-                     </div>
-                     <div class="chbody">
-                        <div class="chnm">Faz Chowdel</div>
-                        <div class="chrole">Pastry Chef</div>
-                        <div class="chexp">10 years experience</div>
+                        <div class="chexp">42 years experience</div>
                      </div>
                   </div>
                </div>
@@ -530,8 +508,8 @@
                         <div class="chsoc"><a href="#"><i class="fab fa-instagram"></i></a><a href="#"><i class="fab fa-facebook-f"></i></a><a href="#"><i class="fab fa-twitter"></i></a></div>
                      </div>
                      <div class="chbody">
-                        <div class="chnm">William Latnum</div>
-                        <div class="chrole">Pizza Artisan</div>
+                        <div class="chnm">Isravel C</div>
+                        <div class="chrole">Bakery and Chinese Specialist</div>
                         <div class="chexp">9 years experience</div>
                      </div>
                   </div>
@@ -608,8 +586,8 @@
                   <div class="hrscard">
                      <h5 style="color:#fff;margin-bottom:18px;font-family:'Poppins',sans-serif;font-size:.95rem;font-weight:700;"><i class="fas fa-map-marker-alt me-2" style="color:var(--accent-yellow);"></i>Find Us</h5>
                      <div class="hrsrow"><span class="hrsday"><i class="fas fa-location-dot me-2" style="color:var(--accent-yellow);"></i>Address</span><span class="hrstime" style="font-size:.8rem;"><a style="color: inherit;" href="https://maps.app.goo.gl/6G6N65mDcvwyYgst8" target="_blank">Suryanelli Rd, Suryanelli, Chinnakanal, Kerala 685618</a></span></div>
-                     <div class="hrsrow"><span class="hrsday"><i class="fas fa-phone me-2" style="color:var(--accent-yellow);"></i>Phone</span><span class="hrstime" style="font-size:.8rem;">+91 9876543210</span></div>
-                     <div class="hrsrow"><span class="hrsday"><i class="fas fa-envelope me-2" style="color:var(--accent-yellow);"></i>Email</span><span class="hrstime" style="font-size:.8rem;">jehovasalom@gmail.com</span></div>
+                     <div class="hrsrow"><span class="hrsday"><i class="fas fa-phone me-2" style="color:var(--accent-yellow);"></i>Phone</span><span class="hrstime" style="font-size:.8rem;"><a style="color: inherit;" href="tel:+91 9188677105">+91 9188677105</a></span></div>
+                     <div class="hrsrow"><span class="hrsday"><i class="fas fa-envelope me-2" style="color:var(--accent-yellow);"></i>Email</span><span class="hrstime" style="font-size:.8rem;"><a style="color: inherit;" href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></span></div>
                   </div>
                </div>
             </div>
@@ -724,11 +702,11 @@
                            </div>
                            <div class="ctitem">
                               <div class="cticon"><i class="fas fa-phone-alt"></i></div>
-                              <div class="ctinfo"><strong>Phone</strong><span>+91 9876543210</span></div>
+                              <div class="ctinfo"><strong>Phone</strong><span><a style="color: inherit;" href="tel:+91 9188677105">+91 9188677105</a></span></div>
                            </div>
                            <div class="ctitem">
                               <div class="cticon"><i class="fas fa-envelope"></i></div>
-                              <div class="ctinfo"><strong>Email</strong><span>jehovasalom@gmail.com</span></div>
+                              <div class="ctinfo"><strong>Email</strong><span><a style="color: inherit;" href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></span></div>
                            </div>
                            <div class="ctitem">
                               <div class="cticon"><i class="fas fa-clock"></i></div>
@@ -818,11 +796,11 @@
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-phone-alt"></i></div>
-                     <div class="fciinfo"><strong>Phone</strong>+91 9876543210</div>  
+                     <div class="fciinfo"><strong>Phone</strong><a style="color: inherit;" href="tel:+91 9188677105">+91 9188677105</a></div>  
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-envelope"></i></div>
-                     <div class="fciinfo"><strong>Email</strong>jehovasalom@gmail.com</div>
+                     <div class="fciinfo"><strong>Email</strong><a style="color: inherit;" href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></div>
                   </div>
                   <div class="fci">
                      <div class="fciico"><i class="fas fa-clock"></i></div>
