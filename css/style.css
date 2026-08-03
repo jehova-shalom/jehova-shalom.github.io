@@ -1,13 +1,15 @@
 :root {
-  --primary: #e8281a;
-  --secondary: #f6a623;
-  --dark: #1a1a1a;
-  --green: #2d6a4f;
-  --cream: #fff8f0;
-  --cream2: #fef0dc;
-  --light: #f9f5f0;
-  --shadow: 0 8px 40px rgba(0, 0, 0, 0.1);
-  --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.18);
+  --primary: #00e676;        /* Electric Neon Lime (Buttons, highlights, icons) */
+  --secondary: #00a843;      /* Rich Emerald Green (Replaces yellow so gradients stay green!) */
+  --accent-yellow: #ffd600;  /* Dedicated yellow variable just for star ratings & price tags */
+  --dark: #0d1117;           /* Pitch Slate Charcoal (Header, footer, dark hero elements) */
+  --green: #00c853;
+  --red:rgb(255, 15, 15);          /* Vibrant Emerald Green (Hover states, fresh tags) */
+  --cream: #f4fbf7;          /* Mint-Tinted Off-White (Restores light background to 1st section!) */
+  --cream2: #e8f5e9;         /* Soft Cream Tint (Category badges & card backgrounds) */
+  --light: #ffffff;          /* Pure White Base Background */
+  --shadow: 0 8px 30px rgba(0, 230, 118, 0.22); /* Electric green neon button glow */
+  --shadow-lg: 0 20px 60px rgba(13, 17, 23, 0.12);
 }
 * {
   margin: 0;
@@ -57,7 +59,7 @@ img {
   margin-right: 16px;
 }
 #topbar span i {
-  color: var(--secondary);
+  color: var(--accent-yellow);
   margin-right: 5px;
 }
 #topbar .tsoc a {
@@ -78,13 +80,34 @@ img {
   color: #fff;
 }
 .ttag {
-  background: var(--primary);
-  color: #fff;
-  padding: 2px 10px;
-  border-radius: 20px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  text-transform: uppercase;
+  background: #121316 !important;       /* Dark charcoal pill */
+  color: var(--primary) !important;     /* Electric green text */
+  border: 2px solid var(--primary);     /* Neon green outline */
+  font-weight: 700;
+  font-size: 0.85rem;
+  padding: 6px 14px;
+  border-radius: 50px;
+  display: inline-flex;
+  align-items: center;
+  box-shadow: 0 0 12px rgba(0, 230, 118, 0.25);
+}
+
+@keyframes neon-flame {
+  0%, 100% {
+    transform: scale(1);
+    color: #FFD600 !important; /* Yellow core */
+    text-shadow: 0 0 5px #00E676, 0 0 10px #00E676;
+  }
+  50% {
+    transform: scale(1.2);
+    color: #FFFFFF !important; /* Bright white hot flash */
+    text-shadow: 0 0 8px #00E676, 0 0 15px #00E676;
+  }
+}
+
+.ttag i.fa-fire {
+  display: inline-block;
+  animation: neon-flame 1s infinite alternate ease-in-out;
 }
 
 /* ===================== NAVBAR ===================== */
@@ -225,15 +248,15 @@ section {
   font-size: 0.93rem;
   line-height: 1.8;
 }
-.btn-red {
-  background: linear-gradient(135deg, var(--primary), #c01e12);
+.btn-green {
+  background: linear-gradient(135deg, var(--primary), #050303);
   color: #fff;
   border: none;
   border-radius: 50px;
   padding: 14px 32px;
   font-weight: 600;
   font-size: 0.93rem;
-  box-shadow: 0 8px 24px rgba(232, 40, 26, 0.35);
+  box-shadow: 0 8px 24px rgb(61 145 59 / 48%);
   transition: 0.3s;
   display: inline-flex;
   align-items: center;
@@ -241,9 +264,9 @@ section {
   cursor: pointer;
   font-family: "Poppins", sans-serif;
 }
-.btn-red:hover {
+.btn-green:hover {
   transform: translateY(-3px);
-  box-shadow: 0 14px 34px rgba(232, 40, 26, 0.45);
+  box-shadow: 0 14px 34px rgba(26, 232, 74, 0.45);
   color: #fff;
 }
 
@@ -483,11 +506,11 @@ section {
 }
 .fcoi.r {
   background: rgba(232, 40, 26, 0.11);
-  color: var(--primary);
+  color: var(--red);
 }
 .fcoi.y {
   background: rgba(246, 166, 35, 0.14);
-  color: var(--secondary);
+  color: var(--accent-yellow);
 }
 .fcoi.g {
   background: rgba(45, 106, 79, 0.11);
@@ -660,11 +683,11 @@ section {
 }
 .ftico.y {
   background: rgba(246, 166, 35, 0.11);
-  color: var(--secondary);
+  color: var(--accent-yellow);
 }
 .ftico.g {
   background: rgba(45, 106, 79, 0.1);
-  color: var(--green);
+  color: var(--red);
 }
 .fti:hover .ftico {
   transform: scale(1.1);
@@ -811,8 +834,9 @@ section {
 .mprice {
   font-size: 1.25rem;
   font-weight: 800;
-  color: var(--primary);
-  font-family: "Playfair Display", serif;
+  color: #00b050;
+  font-family: 'Poppins', 'Plus Jakarta Sans', system-ui, sans-serif !important;
+  font-weight: 700 !important;
 }
 .mprice small {
   font-size: 0.72rem;
@@ -823,7 +847,7 @@ section {
 }
 .mstars {
   font-size: 0.73rem;
-  color: var(--secondary);
+  color: var(--accent-yellow);
 }
 /* FIX 4 â€” Plus button opens detail popup */
 .madd {
@@ -844,7 +868,168 @@ section {
 .madd:hover {
   transform: scale(1.15) rotate(90deg);
 }
+@media (max-width: 576px) {
+  /* 1. Force the card into a horizontal layout */
+  .mcard {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    gap: 12px !important;
+    padding: 12px !important;
+  }
 
+  /* 2. Lock the image container size to the left */
+  .mimg {
+    width: 50% !important;
+    min-width: 50% !important;
+    border-radius: 12px !important;
+    overflow: hidden !important;
+    flex-shrink: 0 !important;
+    position: relative !important;
+    margin: 0 !important;
+  }
+
+  .mimg img {
+    width: 100% !important;
+    height: 100% !important;
+    object-fit: cover !important;
+  }
+
+  /* 3. Let the card body fill the remaining space on the right */
+  .mbody {
+    flex: 1 !important;
+    width: 0 !important; /* Prevents text from pushing card width out */
+    padding: 0 !important;
+  }
+
+  /* 4. Fix typography and alignment */
+  .mcat {
+    font-size: 0.7rem !important;
+    font-weight: 700 !important;
+    color: var(--primary) !important;
+    text-transform: uppercase !important;
+  }
+
+  .mtit {
+    font-size: 1rem !important;
+    font-weight: 700 !important;
+    font-family: 'Poppins', sans-serif !important;
+    margin: 2px 0 4px 0 !important;
+    color: #0d1117 !important;
+  }
+
+  /* Description clamping & toggle button style */
+  .mdesc {
+    font-size: 0.78rem !important;
+    color: #57606a !important;
+    line-height: 1.35 !important;
+    display: -webkit-box;
+    -webkit-line-clamp: 2; /* Shows max 2 lines initially */
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+    margin-bottom: 2px !important;
+  }
+
+  /* Expanded state when "View More" is tapped */
+  .mdesc.expanded {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+
+  /* View More / View Less Link */
+  .mdesc-toggle {
+    display: inline-block;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: var(--primary) !important;
+    cursor: pointer;
+    margin-bottom: 6px;
+    text-decoration: underline;
+  }
+
+  /* Hide "portion" text on mobile to stop overlapping */
+  .mpqty span[style*="margin-left:9px"],
+  .mpqty span:last-child {
+    display: none !important;
+  }
+}
+.mdesc-toggle {
+  display: none !important; /* Hidden on desktop and big screens */
+}
+
+/* Optional: Ensure full description is always visible on desktop */
+@media (min-width: 577px) {
+  .mdesc {
+    display: block !important;
+    -webkit-line-clamp: unset !important;
+    overflow: visible !important;
+  }
+}
+
+/* ==========================================
+   MOBILE & SMALL SCREENS (SHOW TOGGLE)
+   ========================================== */
+@media (max-width: 576px) {
+  /* Show the toggle link on small screens */
+  .mdesc-toggle {
+    display: inline-block !important;
+    font-size: 0.75rem !important;
+    font-weight: 700 !important;
+    color: var(--primary) !important;
+    cursor: pointer;
+    margin-bottom: 6px;
+    text-decoration: underline;
+  }
+}
+
+/* ==========================================
+   MOBILE FLOATING TOTAL OVERLAY
+   ========================================== */
+@media (max-width: 576px) {
+  .total-summary-box {
+    position: fixed !important;
+    bottom: -100px; /* Hidden off-screen by default */
+    left: 0 !important;
+    right: 0 !important;
+    width: 100% !important;
+    z-index: 1000 !important;
+    opacity: 0;
+    pointer-events: none;
+    
+    /* Smooth slide-in transition */
+    transition: bottom 0.3s ease, opacity 0.3s ease;
+    
+    /* Modern Glassmorphic Styling */
+    background: rgba(13, 17, 23, 0.95) !important;
+    color: #ffffff !important;
+    backdrop-filter: blur(8px);
+    
+    display: flex !important;
+    justify-content: space-between !important;
+    align-items: center !important;
+    padding: 12px 20px !important;
+    margin-bottom: 0 !important;
+    
+    border-top-left-radius: 16px;
+    border-top-right-radius: 16px;
+    box-shadow: 0 -4px 20px rgba(0, 0, 0, 0.2);
+    font-size: 1.1rem !important;
+  }
+
+  /* Active Class triggered by JS when section is visible */
+  .total-summary-box.is-visible {
+    bottom: 0 !important;
+    opacity: 1 !important;
+    pointer-events: auto !important;
+  }
+
+  .total-summary-box #grand-total {
+    color: var(--primary, #00b050) !important;
+    font-size: 1.35rem !important;
+    font-weight: 800 !important;
+  }
+}
 /* ===================== SPECIAL OFFER ===================== */
 #special {
   background: linear-gradient(135deg, #1a0000 0%, #2d0000 100%);
@@ -1412,7 +1597,7 @@ section {
   line-height: 1;
 }
 .tess {
-  color: var(--secondary);
+  color: var(--accent-yellow);
   font-size: 0.83rem;
   margin-bottom: 12px;
 }
@@ -1716,7 +1901,7 @@ section {
   width: 40px;
   height: 40px;
   border-radius: 9px;
-  background: rgba(232, 40, 26, 0.18);
+  background: rgb(113 112 111 / 18%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1840,7 +2025,7 @@ footer {
   width: 34px;
   height: 34px;
   border-radius: 7px;
-  background: rgba(232, 40, 26, 0.14);
+  background: rgb(113 112 111 / 18%);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -1889,7 +2074,7 @@ footer {
   width: 44px;
   height: 44px;
   border-radius: 11px;
-  background: linear-gradient(135deg, var(--primary), #c01e12);
+  background: linear-gradient(135deg, var(--primary), #050303);
   color: #fff;
   border: none;
   cursor: pointer;

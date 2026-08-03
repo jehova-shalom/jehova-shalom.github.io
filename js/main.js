@@ -412,3 +412,35 @@ window.addEventListener("load", () => {
         ScrollTrigger.refresh();
     }, 200);
 });
+
+document.addEventListener('DOMContentLoaded', function () {
+  const menuSection = document.getElementById('mgrid');
+  const totalBox = document.querySelector('.total-summary-box');
+
+  function checkVisibility() {
+    if (!menuSection || !totalBox) return;
+
+    const rect = menuSection.getBoundingClientRect();
+    const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+
+    // 1. Top of menu section has entered the viewport
+    const menuHasEntered = rect.top < windowHeight;
+
+    // 2. Bottom of menu section is STILL visible on screen 
+    // (Hides immediately when the bottom of menu section scrolls above the screen bottom)
+    const menuHasNotEnded = rect.bottom +100 > windowHeight;
+
+    // Show ONLY if the user is inside the bounds of the menu section
+    if (menuHasEntered && menuHasNotEnded) {
+      totalBox.classList.add('is-visible');
+    } else {
+      totalBox.classList.remove('is-visible');
+    }
+  }
+
+  window.addEventListener('scroll', checkVisibility, { passive: true });
+  window.addEventListener('resize', checkVisibility);
+  
+  // Initial check on page load
+  checkVisibility();
+});

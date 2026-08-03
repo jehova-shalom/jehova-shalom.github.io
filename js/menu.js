@@ -96,10 +96,11 @@ async function loadLiveMenu() {
                         <div class="mcat">${escapeHtml(item.cat)}</div>
                         <div class="mtit">${escapeHtml(item.title)}</div>
                         <div class="mdesc">${escapeHtml(item.desc)}</div>
+                        <span class="mdesc-toggle">More</span>
                         <div class="mptags">${tagsHtml}</div>
                         <div class="mfoot">
                            <div>
-                              <div class="mprice">
+                              <div class="mprice">₹
                                  ${escapeHtml(item.price)} 
                                  ${item.old ? `<small>${escapeHtml(item.old)}</small>` : ''}
                               </div>
@@ -120,6 +121,17 @@ async function loadLiveMenu() {
                </div>
         `;
         cardsBuffer.push(cardMarkup);
+    });
+    document.addEventListener('click', function (e) {
+        if (e.target && e.target.classList.contains('mdesc-toggle')) {
+            const btn = e.target;
+            const desc = btn.previousElementSibling;
+
+            if (desc) {
+            desc.classList.toggle('expanded');
+            btn.textContent = desc.classList.contains('expanded') ? 'Less' : 'More';
+            }
+        }
     });
 
     // Render all items in one DOM operation
