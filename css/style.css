@@ -48,6 +48,23 @@ img {
   border-radius: 10px;
 }
 
+#hero .hcircle {
+  perspective: 1000px;
+  transform-style: preserve-3d;
+  will-change: transform;
+  transition: transform 0.15s ease-out;
+}
+
+#hero .hcircle img {
+  will-change: transform;
+  transition: transform 0.1s linear;
+}
+
+#hero .fcard {
+  will-change: transform, opacity;
+  transition: transform 0.1s linear, opacity 0.1s linear;
+}
+
 /* ==========================================
    PAGE PRELOADER STYLES
    ========================================== */
@@ -235,23 +252,7 @@ img {
   background: rgba(232, 40, 26, 0.08);
   color: var(--primary);
 }
-.nav-cta {
-  background: linear-gradient(135deg, var(--primary), #c01e12);
-  color: #fff !important;
-  border-radius: 8px;
-  padding: 10px 20px !important;
-  font-size: 0.84rem !important;
-  font-weight: 600 !important;
-  box-shadow: 0 4px 15px rgba(232, 40, 26, 0.3);
-  margin-left: 6px;
-}
-.nav-cta::after {
-  display: none !important;
-}
-.nav-cta:hover {
-  transform: translateY(-2px);
-  box-shadow: 0 8px 22px rgba(232, 40, 26, 0.4);
-}
+
 
 /* ===================== SECTION COMMONS ===================== */
 section {
@@ -608,7 +609,7 @@ section {
 .catcard {
   background: #fff;
   border-radius: 15px;
-  padding: 22px 14px;
+  margin: 10px;
   text-align: center;
   cursor: pointer;
   transition: 0.4s;

@@ -296,7 +296,7 @@ document.getElementById("ctcBtn").addEventListener("click", function(e) {
             .replace(/>/g, "&gt;");
     }
 
-    const botToken = "8687047669:AAGEi2isOZBMSkFKVYZN7c4Nah4DHSHW3vY"; // Kept your token safe
+    const botToken = "8931891413:AAGzZ51reIrr0qks7CKQ15BAfd1 13A9DlgA"; // Kept your token safe
     const chatId = "1302819096";     // Make sure this is just numbers (e.g., 123456789)
 
     // Using stable HTML tags <b> instead of breaking markdown asterisks
@@ -451,4 +451,67 @@ document.addEventListener('DOMContentLoaded', function () {
   
   // Initial check on page load
   checkVisibility();
+});
+
+document.addEventListener('DOMContentLoaded', function () {
+  const heroSection = document.getElementById('hero');
+  if (!heroSection) return;
+
+  const foodCircle = heroSection.querySelector('.hcircle');
+  const foodImg = heroSection.querySelector('.hcircle img');
+  const cards = heroSection.querySelectorAll('.fcard');
+  const titleText = heroSection.querySelector('.htitle');
+
+  // --- 1. Scroll-Driven Animation ---
+  function animateOnScroll() {
+    const heroRect = heroSection.getBoundingClientRect();
+    const heroHeight = heroSection.offsetHeight;
+
+    if (heroRect.top <= 0 && heroRect.bottom >= 0) {
+      const progress = Math.abs(heroRect.top) / heroHeight;
+
+      // Rotate image continuously as user scrolls down
+      if (foodImg) {
+        foodImg.style.transform = `rotate(${progress * 45}deg) scale(${1 + progress * 0.1})`;
+      }
+
+      // Float cards upward at different staggered speeds
+      cards.forEach((card, index) => {
+        const speed = (index + 1) * 35;
+        card.style.transform = `translateY(-${progress * speed}px)`;
+        card.style.opacity = `${1 - progress * 0.8}`;
+      });
+
+      // Split header effect: slight shift
+      if (titleText) {
+        titleText.style.transform = `translateY(${progress * -15}px)`;
+      }
+    } else if (heroRect.top > 0) {
+      // Reset position when at the top
+      if (foodImg) foodImg.style.transform = 'rotate(0deg) scale(1)';
+      cards.forEach(card => {
+        card.style.transform = 'translateY(0px)';
+        card.style.opacity = '1';
+      });
+      if (titleText) titleText.style.transform = 'translateY(0px)';
+    }
+  }
+
+  // --- 2. Mouse Parallax/Tilt Effect ---
+  function animateOnMouseMove(e) {
+    if (!foodCircle) return;
+
+    const { clientX, clientY } = e;
+    const { innerWidth, innerHeight } = window;
+
+    // Calculate normalized offset (-0.5 to 0.5)
+    const offsetX = (clientX / innerWidth) - 0.5;
+    const offsetY = (clientY / innerHeight) - 0.5;
+
+    // Subtle 3D tilt on the dish container
+    foodCircle.style.transform = `perspective(1000px) rotateY(${offsetX * 20}deg) rotateX(${-offsetY * 20}deg)`;
+  }
+
+  window.addEventListener('scroll', animateOnScroll, { passive: true });
+  heroSection.addEventListener('mousemove', animateOnMouseMove);
 });
