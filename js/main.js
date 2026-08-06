@@ -1,21 +1,40 @@
-AOS.init({
-    duration: 680,
-    once: true,
-    offset: 55
-});
+// main.js - Initialization Block
+
+const SUPABASE_URL = 'https://obymshlkusqcpbjntvck.supabase.co';
+const SUPABASE_ANON_KEY = 'sb_publishable_bhfbBdHHr2xXHJvXg8H1xg_lpEgJ2uH';
+
+// Initialize Supabase client globally on window immediately
+if (typeof supabase !== 'undefined') {
+    window.supabaseClient = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
+} else {
+    console.error("Supabase SDK library not loaded! Check script tag in HTML.");
+}
+
+// Initialize AOS (Animate On Scroll)
+if (typeof AOS !== 'undefined') {
+    AOS.init({
+        duration: 680,
+        once: true,
+        offset: 55
+    });
+}
 
 // Hide preloader once DOM and all assets (images, CSS) are fully loaded
 window.addEventListener('load', function () {
-  const loader = document.getElementById('page-loader');
-  if (loader) {
-    loader.classList.add('fade-out');
-  }
+    const loader = document.getElementById('page-loader');
+    if (loader) {
+        loader.classList.add('fade-out');
+    }
 });
 
-/* NAVBAR SCROLL & ACTIVE LINK  */
+/* NAVBAR SCROLL & ACTIVE LINK */
 window.addEventListener('scroll', function() {
-    document.getElementById('nav').classList.toggle('scrolled', window.scrollY > 60);
-    document.getElementById('btt').classList.toggle('show', window.scrollY > 300);
+    const nav = document.getElementById('nav');
+    const btt = document.getElementById('btt');
+
+    if (nav) nav.classList.toggle('scrolled', window.scrollY > 60);
+    if (btt) btt.classList.toggle('show', window.scrollY > 300);
+
     document.querySelectorAll('section[id]').forEach(function(sec) {
         var top = sec.offsetTop - 110,
             bot = top + sec.offsetHeight;
@@ -29,7 +48,7 @@ window.addEventListener('scroll', function() {
     });
 });
 
-/*  SMOOTH SCROLL + MOBILE NAV CLOSE  */
+/* SMOOTH SCROLL + MOBILE NAV CLOSE */
 document.querySelectorAll('a[href^="#"]').forEach(function(a) {
     a.addEventListener('click', function(e) {
         var href = this.getAttribute('href');
@@ -40,9 +59,13 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
             // Close Bootstrap mobile navbar if open
             var navCollapse = document.getElementById('navmenu');
             if (navCollapse && navCollapse.classList.contains('show')) {
-                var bsCollapse = bootstrap.Collapse.getInstance(navCollapse);
-                if (bsCollapse) {
-                    bsCollapse.hide();
+                if (typeof bootstrap !== 'undefined' && bootstrap.Collapse) {
+                    var bsCollapse = bootstrap.Collapse.getInstance(navCollapse);
+                    if (bsCollapse) {
+                        bsCollapse.hide();
+                    } else {
+                        navCollapse.classList.remove('show');
+                    }
                 } else {
                     navCollapse.classList.remove('show');
                 }
@@ -58,27 +81,38 @@ document.querySelectorAll('a[href^="#"]').forEach(function(a) {
     });
 });
 
-
+/* SEARCH OVERLAY CONTROLS */
 var searchOv = document.getElementById('searchOv');
+var navSearchBtn = document.getElementById('navSearchBtn');
+var searchClose = document.getElementById('searchClose');
 
-document.getElementById('navSearchBtn').addEventListener('click', function() {
-    searchOv.classList.add('open');
-    document.body.style.overflow = 'hidden';
-    setTimeout(function() {
-        document.getElementById('searchInput').focus();
-    }, 220);
-});
+if (navSearchBtn && searchOv) {
+    navSearchBtn.addEventListener('click', function() {
+        searchOv.classList.add('open');
+        document.body.style.overflow = 'hidden';
+        setTimeout(function() {
+            const searchInput = document.getElementById('searchInput');
+            if (searchInput) searchInput.focus();
+        }, 220);
+    });
+}
 
-document.getElementById('searchClose').addEventListener('click', closeSearch);
+if (searchClose) {
+    searchClose.addEventListener('click', closeSearch);
+}
 
-// Close when clicking backdrop
-searchOv.addEventListener('click', function(e) {
-    if (e.target === searchOv) closeSearch();
-});
+if (searchOv) {
+    // Close when clicking backdrop
+    searchOv.addEventListener('click', function(e) {
+        if (e.target === searchOv) closeSearch();
+    });
+}
 
 function closeSearch() {
-    searchOv.classList.remove('open');
-    document.body.style.overflow = '';
+    if (searchOv) {
+        searchOv.classList.remove('open');
+        document.body.style.overflow = '';
+    }
 }
 
 // Category buttons inside search box
@@ -92,10 +126,13 @@ document.querySelectorAll('.sovcat').forEach(function(btn) {
         closeSearch();
         setTimeout(function() {
             filterMenu(f);
-            document.getElementById('menu').scrollIntoView({
-                behavior: 'smooth',
-                block: 'start'
-            });
+            const menuElem = document.getElementById('menu');
+            if (menuElem) {
+                menuElem.scrollIntoView({
+                    behavior: 'smooth',
+                    block: 'start'
+                });
+            }
         }, 300);
     });
 });
@@ -103,24 +140,29 @@ document.querySelectorAll('.sovcat').forEach(function(btn) {
 // Trending tags fill the search input
 document.querySelectorAll('.sovtrend .ttag').forEach(function(t) {
     t.addEventListener('click', function() {
-        document.getElementById('searchInput').value = this.textContent.trim();
-        document.getElementById('searchInput').focus();
+        const searchInput = document.getElementById('searchInput');
+        if (searchInput) {
+            searchInput.value = this.textContent.trim();
+            searchInput.focus();
+        }
     });
 });
 
+/* MAGNIFIC POPUP INITIALIZATION */
+if (typeof $ !== 'undefined' && $.fn.magnificPopup) {
+    $(document).ready(function() {
+        $('.magnific_popup').magnificPopup({
+            type: 'iframe',
+            mainClass: 'mfp-fade',
+            removalDelay: 160,
+            preloader: false,
+            fixedContentPos: false,
+            disableOn: 300
+        }); 
+    });
+}
 
-$(document).ready(function() {
-	$('.magnific_popup').magnificPopup({
-	  type: 'iframe',
-	  mainClass: 'mfp-fade',
-	  removalDelay: 160,
-	  preloader: false,
-	  fixedContentPos: false,
-	  disableOn: 300
-	});	
-});
-
-
+/* MENU FILTERING */
 function filterMenu(cat) {
     // sync filter buttons
     document.querySelectorAll('.filtbtn').forEach(function(b) {
@@ -155,23 +197,24 @@ document.querySelectorAll('.filtbtn').forEach(function(btn) {
     });
 });
 
-// Category section cards â†’ scroll + filter
+// Category section cards → scroll + filter
 document.querySelectorAll('.catcard').forEach(function(card) {
     card.addEventListener('click', function() {
         var f = this.getAttribute('data-filter');
-        window.scrollTo({
-            top: document.getElementById('menu').offsetTop - 80,
-            behavior: 'smooth'
-        });
+        const menuElem = document.getElementById('menu');
+        if (menuElem) {
+            window.scrollTo({
+                top: menuElem.offsetTop - 80,
+                behavior: 'smooth'
+            });
+        }
         setTimeout(function() {
             filterMenu(f);
         }, 480);
     });
 });
 
-
-
-
+/* GALLERY POPUP */
 var galPop = document.getElementById('galPop');
 var galData = [];
 var galIdx = 0;
@@ -188,68 +231,89 @@ document.querySelectorAll('.gitem').forEach(function(item) {
 });
 
 function openGal(i) {
+    if (!galPop || !galData[i]) return;
     galIdx = i;
     var g = galData[i];
-    document.getElementById('gpImg').setAttribute('src', g.img);
-    document.getElementById('gpTitle').textContent = g.title;
-    document.getElementById('gpDesc').innerHTML = g.desc;
+    const gpImg = document.getElementById('gpImg');
+    const gpTitle = document.getElementById('gpTitle');
+    const gpDesc = document.getElementById('gpDesc');
+
+    if (gpImg) gpImg.setAttribute('src', g.img);
+    if (gpTitle) gpTitle.textContent = g.title;
+    if (gpDesc) gpDesc.innerHTML = g.desc;
+
     galPop.classList.add('open');
     document.body.style.overflow = 'hidden';
 }
 
-document.getElementById('gpClose').addEventListener('click', closeGal);
-galPop.addEventListener('click', function(e) {
-    if (e.target === this) closeGal();
-});
+const gpClose = document.getElementById('gpClose');
+if (gpClose) gpClose.addEventListener('click', closeGal);
 
-function closeGal() {
-    galPop.classList.remove('open');
-    document.body.style.overflow = '';
+if (galPop) {
+    galPop.addEventListener('click', function(e) {
+        if (e.target === this) closeGal();
+    });
 }
 
-document.getElementById('gpPrev').addEventListener('click', function() {
-    openGal((galIdx - 1 + galData.length) % galData.length);
-});
-document.getElementById('gpNext').addEventListener('click', function() {
-    openGal((galIdx + 1) % galData.length);
-});
+function closeGal() {
+    if (galPop) {
+        galPop.classList.remove('open');
+        document.body.style.overflow = '';
+    }
+}
 
-/*  ESC key closes everything */
+const gpPrev = document.getElementById('gpPrev');
+const gpNext = document.getElementById('gpNext');
+
+if (gpPrev) {
+    gpPrev.addEventListener('click', function() {
+        if (galData.length > 0) {
+            openGal((galIdx - 1 + galData.length) % galData.length);
+        }
+    });
+}
+
+if (gpNext) {
+    gpNext.addEventListener('click', function() {
+        if (galData.length > 0) {
+            openGal((galIdx + 1) % galData.length);
+        }
+    });
+}
+
+/* ESC key closes open overlays */
 document.addEventListener('keydown', function(e) {
     if (e.key === 'Escape') {
         closeSearch();
         closeGal();
-        if (typeof $.magnificPopup !== 'undefined') $.magnificPopup.close();
-    }
-});
-
-
-new Swiper('.tesSwiper', {
-    slidesPerView: 1,
-    spaceBetween: 22,
-    loop: true,
-    autoplay: {
-        delay: 4000,
-        disableOnInteraction: false
-    },
-    pagination: {
-        el: '.swiper-pagination',
-        clickable: true
-    },
-    breakpoints: {
-        640: {
-            slidesPerView: 2
-        },
-        1024: {
-            slidesPerView: 3
+        if (typeof $ !== 'undefined' && typeof $.magnificPopup !== 'undefined') {
+            $.magnificPopup.close();
         }
     }
 });
 
+/* TESTIMONIAL SWIPER */
+if (typeof Swiper !== 'undefined') {
+    new Swiper('.tesSwiper', {
+        slidesPerView: 1,
+        spaceBetween: 22,
+        loop: true,
+        autoplay: {
+            delay: 4000,
+            disableOnInteraction: false
+        },
+        pagination: {
+            el: '.swiper-pagination',
+            clickable: true
+        },
+        breakpoints: {
+            640: { slidesPerView: 2 },
+            1024: { slidesPerView: 3 }
+        }
+    });
+}
 
-
-
-/*  NUMBER COUNTER ANIMATION*/
+/* NUMBER COUNTER ANIMATION */
 var numAnimated = false;
 window.addEventListener('scroll', function() {
     var hero = document.getElementById('hero');
@@ -274,73 +338,64 @@ window.addEventListener('scroll', function() {
     }
 });
 
-document.getElementById("ctcBtn").addEventListener("click", function(e) {
-    e.preventDefault();
+/* CONTACT FORM SUBMISSION (TELEGRAM EDGE FUNCTION) */
+const ctcBtn = document.getElementById('ctcBtn');
+if (ctcBtn) {
+    ctcBtn.addEventListener('click', async function (e) {
+        e.preventDefault();
 
-    const name = document.getElementById("custName").value.trim();
-    const email = document.getElementById("custEmail").value.trim();
-    const phone = document.getElementById("custPhone").value.trim() || "Not Provided";
-    const subject = document.getElementById("custSubject").value;
-    const message = document.getElementById("custMsg").value.trim();
+        const formData = {
+            name: document.getElementById('custName')?.value,
+            email: document.getElementById('custEmail')?.value,
+            phone: document.getElementById('custPhone')?.value,
+            subject: document.getElementById('custSubject')?.value,
+            message: document.getElementById('custMsg')?.value
+        };
 
-    if (!name || !email || !message) {
-        alert("Please fill out all required fields (*).");
-        return;
-    }
-
-    // Helper function to escape characters so HTML string doesn't break Telegram
-    function escapeHTML(text) {
-        return text
-            .replace(/&/g, "&amp;")
-            .replace(/</g, "&lt;")
-            .replace(/>/g, "&gt;");
-    }
-
-    const botToken = "8931891413:AAGzZ51reIrr0qks7CKQ15BAfd1 13A9DlgA"; // Kept your token safe
-    const chatId = "1302819096";     // Make sure this is just numbers (e.g., 123456789)
-
-    // Using stable HTML tags <b> instead of breaking markdown asterisks
-    const textMessage = `<b>📩 New Website Inquiry!</b>\n\n` +
-                        `<b>👤 Name:</b> ${escapeHTML(name)}\n` +
-                        `<b>📧 Email:</b> ${escapeHTML(email)}\n` +
-                        `<b>📞 Phone:</b> ${escapeHTML(phone)}\n` +
-                        `<b>📌 Subject:</b> ${escapeHTML(subject)}\n\n` +
-                        `<b>📝 Message:</b>\n${escapeHTML(message)}`;
-
-    const sendButton = document.getElementById("ctcBtn");
-    sendButton.disabled = true;
-    sendButton.innerHTML = `<i class="fas fa-spinner fa-spin"></i> Sending...`;
-
-    const telegramUrl = `https://api.telegram.org/bot${botToken}/sendMessage`;
-
-    fetch(telegramUrl, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-            chat_id: chatId,
-            text: textMessage,
-            parse_mode: "HTML" // Switched from Markdown to HTML
-        })
-    })
-    .then(response => {
-        if (response.ok) {
-            document.getElementById("contactFormFields").style.display = "none";
-            document.getElementById("ctcOk").style.display = "block";
-        } else {
-            // This reads the exact error reason from Telegram's server response log
-            return response.json().then(errData => {
-                throw new Error(`Telegram Error: ${errData.description}`);
-            });
+        if (!formData.name || !formData.email || !formData.message) {
+            alert('Please fill in all required fields.');
+            return;
         }
-    })
-    .catch(error => {
-        console.error("Error Details:", error);
-        alert(error.message || "Something went wrong. Please try again later.");
-        sendButton.disabled = false;
-        sendButton.innerHTML = `<i class="fas fa-paper-plane"></i> Send Message`;
-    });
-});
 
+        if (!window.supabaseClient) {
+            alert('Database service not available. Please try again later.');
+            return;
+        }
+
+        try {
+            const { data, error } = await window.supabaseClient.functions.invoke('send-telegram', {
+                body: formData
+            });
+
+            if (error) {
+                let errorMsg = 'Bad Request';
+                if (error.context) {
+                    try {
+                        const errorContext = await error.context.json();
+                        console.error('Edge Function Error Details:', errorContext);
+                        errorMsg = errorContext.error?.message || errorMsg;
+                    } catch (jsonErr) {
+                        console.error('Failed parsing error JSON:', jsonErr);
+                    }
+                }
+                alert(`Failed to send message: ${errorMsg}`);
+                return;
+            }
+
+            if (data && data.success) {
+                const fields = document.getElementById('contactFormFields');
+                const okMsg = document.getElementById('ctcOk');
+                if (fields) fields.style.display = 'none';
+                if (okMsg) okMsg.style.display = 'block';
+            }
+        } catch (err) {
+            console.error('Submission Error:', err);
+            alert('An error occurred while submitting.');
+        }
+    });
+}
+
+/* FLIP CARD TOGGLE */
 document.addEventListener('DOMContentLoaded', () => {
     const flipBtn = document.getElementById('flipCardBtn');
     const cardInner = document.getElementById('flipCardInner');
@@ -349,7 +404,6 @@ document.addEventListener('DOMContentLoaded', () => {
         flipBtn.addEventListener('click', () => {
             cardInner.classList.toggle('is-flipped');
             
-            // Toggle button text depending on flip state
             if (cardInner.classList.contains('is-flipped')) {
                 flipBtn.innerHTML = '<i class="fas fa-info-circle me-2"></i> View Contact Info';
             } else {
@@ -359,9 +413,9 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 });
 
+/* GSAP TIMELINE ANIMATION */
 window.addEventListener("load", () => {
     if (typeof gsap === "undefined" || typeof ScrollTrigger === "undefined") {
-        console.error("GSAP or ScrollTrigger script missing.");
         return;
     }
 
@@ -388,7 +442,6 @@ window.addEventListener("load", () => {
 
     // 2. Timeline Row Animation
     const items = gsap.utils.toArray(".tli");
-
     items.forEach((item) => {
         const dot = item.querySelector(".tldot");
         const leftContent = item.querySelector(".tl-left");
@@ -397,121 +450,103 @@ window.addEventListener("load", () => {
         const tl = gsap.timeline({
             scrollTrigger: {
                 trigger: item,
-                start: "top 90%", // Triggers earlier so content reveals faster
-                toggleActions: "play none none none" // Keeps content visible once scrolled past
+                start: "top 90%",
+                toggleActions: "play none none none"
             }
         });
 
-        if (dot) {
-            tl.from(dot, { scale: 0, duration: 0.3 });
-        }
-
+        if (dot) tl.from(dot, { scale: 0, duration: 0.3 });
         if (leftContent && leftContent.children.length > 0) {
             tl.from(leftContent, { x: -30, opacity: 0, duration: 0.5 }, "-=0.15");
         }
-
         if (rightContent && rightContent.children.length > 0) {
             tl.from(rightContent, { x: 30, opacity: 0, duration: 0.5 }, "-=0.15");
         }
     });
 
-    // Recalculate ScrollTrigger markers after fonts and images load
     setTimeout(() => {
         ScrollTrigger.refresh();
     }, 200);
 });
 
+/* TOTAL SUMMARY BOX VISIBILITY */
 document.addEventListener('DOMContentLoaded', function () {
-  const menuSection = document.getElementById('mgrid');
-  const totalBox = document.querySelector('.total-summary-box');
+    const menuSection = document.getElementById('mgrid');
+    const totalBox = document.querySelector('.total-summary-box');
 
-  function checkVisibility() {
-    if (!menuSection || !totalBox) return;
+    function checkVisibility() {
+        if (!menuSection || !totalBox) return;
 
-    const rect = menuSection.getBoundingClientRect();
-    const windowHeight = window.innerHeight || document.documentElement.clientHeight;
+        const rect = menuSection.getBoundingClientRect();
+        const windowHeight = window.innerHeight || document.documentElement.clientHeight;
 
-    // 1. Top of menu section has entered the viewport
-    const menuHasEntered = rect.top < windowHeight;
+        const menuHasEntered = rect.top < windowHeight;
+        const menuHasNotEnded = rect.bottom + 100 > windowHeight;
 
-    // 2. Bottom of menu section is STILL visible on screen 
-    // (Hides immediately when the bottom of menu section scrolls above the screen bottom)
-    const menuHasNotEnded = rect.bottom +100 > windowHeight;
-
-    // Show ONLY if the user is inside the bounds of the menu section
-    if (menuHasEntered && menuHasNotEnded) {
-      totalBox.classList.add('is-visible');
-    } else {
-      totalBox.classList.remove('is-visible');
+        if (menuHasEntered && menuHasNotEnded) {
+            totalBox.classList.add('is-visible');
+        } else {
+            totalBox.classList.remove('is-visible');
+        }
     }
-  }
 
-  window.addEventListener('scroll', checkVisibility, { passive: true });
-  window.addEventListener('resize', checkVisibility);
-  
-  // Initial check on page load
-  checkVisibility();
+    window.addEventListener('scroll', checkVisibility, { passive: true });
+    window.addEventListener('resize', checkVisibility);
+    checkVisibility();
 });
 
+/* HERO ANIMATIONS & PARALLAX */
 document.addEventListener('DOMContentLoaded', function () {
-  const heroSection = document.getElementById('hero');
-  if (!heroSection) return;
+    const heroSection = document.getElementById('hero');
+    if (!heroSection) return;
 
-  const foodCircle = heroSection.querySelector('.hcircle');
-  const foodImg = heroSection.querySelector('.hcircle img');
-  const cards = heroSection.querySelectorAll('.fcard');
-  const titleText = heroSection.querySelector('.htitle');
+    const foodCircle = heroSection.querySelector('.hcircle');
+    const foodImg = heroSection.querySelector('.hcircle img');
+    const cards = heroSection.querySelectorAll('.fcard');
+    const titleText = heroSection.querySelector('.htitle');
 
-  // --- 1. Scroll-Driven Animation ---
-  function animateOnScroll() {
-    const heroRect = heroSection.getBoundingClientRect();
-    const heroHeight = heroSection.offsetHeight;
+    function animateOnScroll() {
+        const heroRect = heroSection.getBoundingClientRect();
+        const heroHeight = heroSection.offsetHeight;
 
-    if (heroRect.top <= 0 && heroRect.bottom >= 0) {
-      const progress = Math.abs(heroRect.top) / heroHeight;
+        if (heroRect.top <= 0 && heroRect.bottom >= 0) {
+            const progress = Math.abs(heroRect.top) / heroHeight;
 
-      // Rotate image continuously as user scrolls down
-      if (foodImg) {
-        foodImg.style.transform = `rotate(${progress * 45}deg) scale(${1 + progress * 0.1})`;
-      }
+            if (foodImg) {
+                foodImg.style.transform = `rotate(${progress * 45}deg) scale(${1 + progress * 0.1})`;
+            }
 
-      // Float cards upward at different staggered speeds
-      cards.forEach((card, index) => {
-        const speed = (index + 1) * 35;
-        card.style.transform = `translateY(-${progress * speed}px)`;
-        card.style.opacity = `${1 - progress * 0.8}`;
-      });
+            cards.forEach((card, index) => {
+                const speed = (index + 1) * 35;
+                card.style.transform = `translateY(-${progress * speed}px)`;
+                card.style.opacity = `${1 - progress * 0.8}`;
+            });
 
-      // Split header effect: slight shift
-      if (titleText) {
-        titleText.style.transform = `translateY(${progress * -15}px)`;
-      }
-    } else if (heroRect.top > 0) {
-      // Reset position when at the top
-      if (foodImg) foodImg.style.transform = 'rotate(0deg) scale(1)';
-      cards.forEach(card => {
-        card.style.transform = 'translateY(0px)';
-        card.style.opacity = '1';
-      });
-      if (titleText) titleText.style.transform = 'translateY(0px)';
+            if (titleText) {
+                titleText.style.transform = `translateY(${progress * -15}px)`;
+            }
+        } else if (heroRect.top > 0) {
+            if (foodImg) foodImg.style.transform = 'rotate(0deg) scale(1)';
+            cards.forEach(card => {
+                card.style.transform = 'translateY(0px)';
+                card.style.opacity = '1';
+            });
+            if (titleText) titleText.style.transform = 'translateY(0px)';
+        }
     }
-  }
 
-  // --- 2. Mouse Parallax/Tilt Effect ---
-  function animateOnMouseMove(e) {
-    if (!foodCircle) return;
+    function animateOnMouseMove(e) {
+        if (!foodCircle) return;
 
-    const { clientX, clientY } = e;
-    const { innerWidth, innerHeight } = window;
+        const { clientX, clientY } = e;
+        const { innerWidth, innerHeight } = window;
 
-    // Calculate normalized offset (-0.5 to 0.5)
-    const offsetX = (clientX / innerWidth) - 0.5;
-    const offsetY = (clientY / innerHeight) - 0.5;
+        const offsetX = (clientX / innerWidth) - 0.5;
+        const offsetY = (clientY / innerHeight) - 0.5;
 
-    // Subtle 3D tilt on the dish container
-    foodCircle.style.transform = `perspective(1000px) rotateY(${offsetX * 20}deg) rotateX(${-offsetY * 20}deg)`;
-  }
+        foodCircle.style.transform = `perspective(1000px) rotateY(${offsetX * 20}deg) rotateX(${-offsetY * 20}deg)`;
+    }
 
-  window.addEventListener('scroll', animateOnScroll, { passive: true });
-  heroSection.addEventListener('mousemove', animateOnMouseMove);
+    window.addEventListener('scroll', animateOnScroll, { passive: true });
+    heroSection.addEventListener('mousemove', animateOnMouseMove);
 });

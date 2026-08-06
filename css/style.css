@@ -2726,3 +2726,83 @@ footer {
   }
 }
 
+/* =========================================================
+   1. Flip Card Mode: 912px to 991px (Tablet Range)
+   ========================================================= */
+@media (max-width: 991.98px) {
+    .flip-card-container {
+        perspective: 1000px;
+        width: 100%;
+        display: block;
+    }
+
+    /* Use CSS Grid to automatically adapt height to the content */
+    .flip-card-inner {
+        display: grid;
+        grid-template-columns: 1fr;
+        grid-template-rows: 1fr;
+        width: 100%;
+        position: relative;
+        transition: transform 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        transform-style: preserve-3d;
+    }
+
+    /* Flip action triggered by JS */
+    .flip-card-inner.is-flipped {
+        transform: rotateY(180deg);
+    }
+
+    /* Force both card faces into the exact same Grid Cell */
+    .flip-card-front, 
+    .flip-card-back {
+        grid-column: 1 / 1;
+        grid-row: 1 / 1;
+        width: 100%;
+        backface-visibility: hidden;
+        -webkit-backface-visibility: hidden;
+        border-radius: 12px;
+    }
+
+    .flip-card-front {
+        transform: rotateY(0deg);
+        z-index: 2;
+    }
+
+    .flip-card-back {
+        transform: rotateY(180deg);
+        border: 1px solid var(--primary);
+    }
+}
+
+/* =========================================================
+   2. Desktop Mode: >= 992px
+   ========================================================= */
+@media (min-width: 992px) {
+    .flip-card-container {
+        width: 100%;
+    }
+
+    .flip-card-inner {
+        display: flex !important;
+        gap: 24px;
+        transform: none !important;
+    }
+
+    .flip-card-front,
+    .flip-card-back {
+        grid-column: auto;
+        grid-row: auto;
+        transform: none !important;
+        backface-visibility: visible !important;
+        -webkit-backface-visibility: visible !important;
+    }
+
+    .flip-card-front {
+        flex: 0 0 calc(33.333% - 12px);
+    }
+
+    .flip-card-back {
+        flex: 0 0 calc(66.666% - 12px);
+    }
+}
+

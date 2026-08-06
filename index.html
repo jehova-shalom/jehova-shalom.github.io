@@ -679,6 +679,7 @@
                <div class="sline"></div>
                <p class="sdesc mx-auto" style="max-width:480px;">Have a question, feedback, or want to plan a special event? We'd love to hear from you.</p>
             </div>
+
             <div class="row">
                <!-- Flip Toggle Button (Visible on screens <= 991px) -->
                <div class="col-12 d-lg-none text-center mb-4">
@@ -687,69 +688,90 @@
                   </button>
                </div>
 
-               <!-- 3D Flip Card Container -->
-               <div class="flip-card-container">
-                  <div class="flip-card-inner" id="flipCardInner">
-                     
-                     <!-- FRONT SIDE: Contact Info -->
-                     <div class="flip-card-front">
-                        <div class="ctdark">
-                           <h4>Let's Talk</h4>
-                           <p class="ctsub">We typically respond within 2 hours during business hours.</p>
-                           <div class="ctitem">
-                              <div class="cticon"><i class="fas fa-map-marker-alt"></i></div>
-                              <div class="ctinfo"><strong>Address</strong><span><a style="color: inherit;" href="https://maps.app.goo.gl/6G6N65mDcvwyYgst8" target="_blank">Suryanelli Rd, Suryanelli, <br/>Chinnakanal, Kerala 685618</a></span></div>
-                           </div>
-                           <div class="ctitem">
-                              <div class="cticon"><i class="fas fa-phone-alt"></i></div>
-                              <div class="ctinfo"><strong>Phone</strong><span><a style="color: inherit;" href="tel:+91 9188677105">+91 9188677105</a></span></div>
-                           </div>
-                           <div class="ctitem">
-                              <div class="cticon"><i class="fas fa-envelope"></i></div>
-                              <div class="ctinfo"><strong>Email</strong><span><a style="color: inherit;" href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></span></div>
-                           </div>
-                           <div class="ctitem">
-                              <div class="cticon"><i class="fas fa-clock"></i></div>
-                              <div class="ctinfo"><strong>Working Hours</strong><span>Sun - Sat: 7 AM - 9 PM</span></div>
-                           </div>
-                           <div class="ctsocrow">
-                              <a href="#"><i class="fab fa-facebook-f"></i></a>
-                              <a href="#"><i class="fab fa-instagram"></i></a>
-                              <a href="#"><i class="fab fa-twitter"></i></a>
-                              <a href="#"><i class="fab fa-youtube"></i></a>
-                           </div>
-                        </div>
-                     </div>
-
-                     <!-- BACK SIDE: Contact Form -->
-                     <div class="flip-card-back">
-                        <div class="fcard">
-                           <div class="row" id="contactFormFields">
-                              <div class="col-sm-6"><label class="flbl">Your Name *</label><input type="text" id="custName" class="fctrl" placeholder="John Doe" required/></div>
-                              <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" id="custEmail" class="fctrl" placeholder="you@email.com" required/></div>
-                              <div class="col-sm-6"><label class="flbl">Phone Number</label><input type="tel" id="custPhone" class="fctrl" placeholder="+91 00000-00000"/></div>
-                              <div class="col-sm-6">
-                                 <label class="flbl">Subject *</label>
-                                 <select class="fctrl" id="custSubject">
-                                    <option>General Inquiry</option>
-                                    <option>Catering &amp; Events</option>
-                                    <option>Feedback</option>
-                                    <option>Partnership</option>
-                                    <option>Media &amp; Press</option>
-                                 </select>
+               <!-- Wrapped in col-12 to fix Bootstrap row margins -->
+               <div class="col-12">
+                  <div class="flip-card-container">
+                     <div class="flip-card-inner" id="flipCardInner">
+                        
+                        <!-- FRONT SIDE: Contact Info -->
+                        <div class="flip-card-front">
+                           <div class="ctdark">
+                              <h4>Let's Talk</h4>
+                              <p class="ctsub">We typically respond within 2 hours during business hours.</p>
+                              
+                              <div class="ctitem">
+                                 <div class="cticon"><i class="fas fa-map-marker-alt"></i></div>
+                                 <div class="ctinfo">
+                                    <strong>Address</strong>
+                                    <span><a style="color: inherit;" href="https://maps.app.goo.gl/6G6N65mDcvwyYgst8" target="_blank">Suryanelli Rd, Suryanelli, <br/>Chinnakanal, Kerala 685618</a></span>
+                                 </div>
                               </div>
-                              <div class="col-12"><label class="flbl">Message *</label><textarea id="custMsg" class="fctrl" rows="5" placeholder="Write your message here..." required></textarea></div>
-                              <div class="col-12"><button class="btn-green" id="ctcBtn"><i class="fas fa-paper-plane"></i> Send Message</button></div>
-                           </div>
-                           <div class="sucmsg" id="ctcOk" style="display: none;">
-                              <i class="fas fa-check-circle"></i>
-                              <p>Message sent! We'll reply within 2 hours.</p>
+
+                              <div class="ctitem">
+                                 <div class="cticon"><i class="fas fa-phone-alt"></i></div>
+                                 <div class="ctinfo">
+                                    <strong>Phone</strong>
+                                    <span><a style="color: inherit;" href="tel:+91 9188677105">+91 9188677105</a></span>
+                                 </div>
+                              </div>
+
+                              <div class="ctitem">
+                                 <div class="cticon"><i class="fas fa-envelope"></i></div>
+                                 <!-- Added text-break class below -->
+                                 <div class="ctinfo">
+                                    <strong>Email</strong>
+                                    <span class="text-break"><a style="color: inherit;" href="mailto:jehovashalomsurianalle@gmail.com">jehovashalomsurianalle@gmail.com</a></span>
+                                 </div>
+                              </div>
+
+                              <div class="ctitem">
+                                 <div class="cticon"><i class="fas fa-clock"></i></div>
+                                 <div class="ctinfo">
+                                    <strong>Working Hours</strong>
+                                    <span>Sun - Sat: 7 AM - 9 PM</span>
+                                 </div>
+                              </div>
+
+                              <div class="ctsocrow">
+                                 <a href="#"><i class="fab fa-facebook-f"></i></a>
+                                 <a href="#"><i class="fab fa-instagram"></i></a>
+                                 <a href="#"><i class="fab fa-twitter"></i></a>
+                                 <a href="#"><i class="fab fa-youtube"></i></a>
+                              </div>
                            </div>
                         </div>
-                     </div>
 
+                        <!-- BACK SIDE: Contact Form -->
+                        <div class="flip-card-back">
+                           <div class="fcard">
+                              <div class="row" id="contactFormFields">
+                                 <div class="col-sm-6"><label class="flbl">Your Name *</label><input type="text" id="custName" class="fctrl" placeholder="John Doe" required/></div>
+                                 <div class="col-sm-6"><label class="flbl">Email Address *</label><input type="email" id="custEmail" class="fctrl" placeholder="you@email.com" required/></div>
+                                 <div class="col-sm-6"><label class="flbl">Phone Number</label><input type="tel" id="custPhone" class="fctrl" placeholder="+91 00000-00000"/></div>
+                                 <div class="col-sm-6">
+                                    <label class="flbl">Subject *</label>
+                                    <select class="fctrl" id="custSubject">
+                                       <option>General Inquiry</option>
+                                       <option>Catering &amp; Events</option>
+                                       <option>Feedback</option>
+                                       <option>Partnership</option>
+                                       <option>Media &amp; Press</option>
+                                    </select>
+                                 </div>
+                                 <div class="col-12"><label class="flbl">Message *</label><textarea id="custMsg" class="fctrl" rows="5" placeholder="Write your message here..." required></textarea></div>
+                                 <div class="col-12"><button class="btn-green" id="ctcBtn"><i class="fas fa-paper-plane"></i> Send Message</button></div>
+                              </div>
+                              <div class="sucmsg" id="ctcOk" style="display: none;">
+                                 <i class="fas fa-check-circle"></i>
+                                 <p>Message sent! We'll reply within 2 hours.</p>
+                              </div>
+                           </div>
+                        </div>
+
+                     </div>
                   </div>
                </div>
+
             </div>
          </div>
       </section>
@@ -836,8 +858,8 @@
       <!-- CounterUp -->
       <script src="js/jquery.magnific-popup.min.js"></script>
       <!-- Main js -->
+      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
       <script src="js/main.js"></script>
-      <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
       <script src="js/menu.js"></script>
    </body>
 </html>
