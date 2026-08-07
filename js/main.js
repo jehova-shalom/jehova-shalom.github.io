@@ -338,22 +338,64 @@ window.addEventListener('scroll', function() {
     }
 });
 
-/* CONTACT FORM SUBMISSION (TELEGRAM EDGE FUNCTION) */
+/* CONTACT FORM & FEEDBACK SUBMISSION */
+const custSubject = document.getElementById('custSubject');
+const ratingContainer = document.getElementById('ratingContainer');
+const custRatingInput = document.getElementById('custRating');
+
+// Toggle star rating field visibility based on subject selection
+if (custSubject) {
+    custSubject.addEventListener('change', function () {
+        if (this.value === 'Feedback') {
+            ratingContainer.style.display = 'block';
+        } else {
+            ratingContainer.style.display = 'none';
+            custRatingInput.value = '0'; // reset rating if changed
+        }
+    });
+}
+
+// Interactive Star Rating Selection
+if (ratingContainer) {
+    const stars = ratingContainer.querySelectorAll('.star-rating i');
+    stars.forEach(star => {
+        star.addEventListener('click', function () {
+            const selectedRating = parseInt(this.getAttribute('data-rating'), 10);
+            custRatingInput.value = selectedRating;
+
+            stars.forEach((s, idx) => {
+                if (idx < selectedRating) {
+                    s.className = 'fas fa-star';
+                } else {
+                    s.className = 'far fa-star';
+                }
+            });
+        });
+    });
+}
+
+// Contact Form Submit Event
 const ctcBtn = document.getElementById('ctcBtn');
 if (ctcBtn) {
     ctcBtn.addEventListener('click', async function (e) {
         e.preventDefault();
 
         const formData = {
-            name: document.getElementById('custName')?.value,
-            email: document.getElementById('custEmail')?.value,
-            phone: document.getElementById('custPhone')?.value,
+            name: document.getElementById('custName')?.value?.trim(),
+            email: document.getElementById('custEmail')?.value?.trim(),
+            phone: document.getElementById('custPhone')?.value?.trim(),
             subject: document.getElementById('custSubject')?.value,
-            message: document.getElementById('custMsg')?.value
+            message: document.getElementById('custMsg')?.value?.trim(),
+            rating: parseInt(document.getElementById('custRating')?.value || '0', 10)
         };
 
         if (!formData.name || !formData.email || !formData.message) {
             alert('Please fill in all required fields.');
+            return;
+        }
+
+        if (formData.subject === 'Feedback' && formData.rating === 0) {
+            alert('Please select a rating for your feedback.');
             return;
         }
 
@@ -363,6 +405,29 @@ if (ctcBtn) {
         }
 
         try {
+            // 1. Save ONLY Feedback submissions directly to Supabase table
+            if (formData.subject === 'Feedback') {
+                const { error: dbError } = await window.supabaseClient
+                    .from('feedback')
+                    .insert([
+                        {
+                            name: formData.name,
+                            email: formData.email,
+                            phone: formData.phone,
+                            message: formData.message,
+                            rating: formData.rating,
+                            created_at: new Date().toISOString()
+                        }
+                    ]);
+
+                if (dbError) {
+                    console.error('Supabase Feedback Insert Error:', dbError);
+                    alert(`Failed to save feedback: ${dbError.message}`);
+                    return;
+                }
+            }
+
+            // 2. Trigger Telegram Edge Function for notification dispatch
             const { data, error } = await window.supabaseClient.functions.invoke('send-telegram', {
                 body: formData
             });
@@ -378,7 +443,7 @@ if (ctcBtn) {
                         console.error('Failed parsing error JSON:', jsonErr);
                     }
                 }
-                alert(`Failed to send message: ${errorMsg}`);
+                alert(`Failed to send message notification: ${errorMsg}`);
                 return;
             }
 

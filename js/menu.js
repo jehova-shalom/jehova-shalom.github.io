@@ -23,10 +23,19 @@ function getSupabaseClient() {
     return window.supabaseClient || null;
 }
 
+// Global Menu State
+let rawMenuItems = [];
+let currentPage = 1;
+const cartQuantities = {}; // Persistent storage across pagination pages
+
+// Get items per page based on viewport width
+function getItemsPerPage() {
+    return window.innerWidth < 768 ? 5 : 3;
+}
+
 async function loadLiveMenu(retries = 10) {
     const client = getSupabaseClient();
 
-    // If Supabase client isn't ready yet, retry every 100ms
     if (!client && retries > 0) {
         setTimeout(() => loadLiveMenu(retries - 1), 100);
         return;
@@ -38,7 +47,6 @@ async function loadLiveMenu(retries = 10) {
     }
 
     try {
-        // Fetch all items from Supabase that are available today
         const { data: menuItems, error } = await client
             .from('menu')
             .select('*')
@@ -49,36 +57,63 @@ async function loadLiveMenu(retries = 10) {
             return;
         }
 
-        const container = document.getElementById('mgrid');
-        if (!container) {
-            console.error("Container element '#mgrid' not found.");
-            return;
-        }
+        rawMenuItems = menuItems || [];
+        renderMenuPage(1);
 
-        // Preserve current item quantities if re-rendering dynamically
-        const existingQuantities = {};
-        container.querySelectorAll('.mcard').forEach(card => {
-            const title = card.getAttribute('data-title');
-            const qty = card.querySelector('.mpqnum')?.textContent || '0';
-            if (title && qty !== '0') {
-                existingQuantities[title] = qty;
-            }
-        });
+    } catch (err) {
+        console.error('Unexpected error loading menu:', err);
+    }
+}
 
+// Render paginated menu items with smooth fade transition
+function renderMenuPage(page = 1) {
+    const container = document.getElementById('mgrid');
+    if (!container) {
+        console.error("Container element '#mgrid' not found.");
+        return;
+    }
+
+    // 1. Get filtered items based on current active category and search input
+    const activeFilter = document.querySelector('.filtbtn.active')?.getAttribute('data-f') || 'all';
+    const searchTerm = (document.getElementById('searchInput')?.value || '').toLowerCase().trim();
+
+    const filteredItems = rawMenuItems.filter(item => {
+        const itemCat = normalizeCat(item.cat);
+        const matchesCat = (activeFilter === 'all' || itemCat === normalizeCat(activeFilter));
+
+        const title = (item.title || '').toLowerCase();
+        const desc = (item.desc || '').toLowerCase();
+        const tags = (item.tags || '').toLowerCase();
+        const matchesSearch = !searchTerm || title.includes(searchTerm) || desc.includes(searchTerm) || tags.includes(searchTerm);
+
+        return matchesCat && matchesSearch;
+    });
+
+    // 2. Calculate Pagination Bounds
+    const itemsPerPage = getItemsPerPage();
+    const totalPages = Math.ceil(filteredItems.length / itemsPerPage) || 1;
+    currentPage = Math.min(Math.max(1, page), totalPages);
+
+    const startIndex = (currentPage - 1) * itemsPerPage;
+    const paginatedItems = filteredItems.slice(startIndex, startIndex + itemsPerPage);
+
+    // 3. Smooth Fade-Out Transition
+    container.style.transition = 'opacity 0.25s ease';
+    container.style.opacity = '0';
+
+    setTimeout(() => {
         const cardsBuffer = [];
 
-        // Loop and generate markup cards
-        (menuItems || []).forEach(item => {
+        paginatedItems.forEach(item => {
             const dataCatAttr = normalizeCat(item.cat);
             const tagArray = item.tags ? item.tags.split(",") : [];
 
-            // Build tags markup
             const tagsHtml = tagArray
                 .map(tag => `<span class="mptag">${escapeHtml(tag.trim())}</span>`)
                 .join('');
 
-            // Retain quantity if it existed, otherwise default to 0
-            const currentQty = existingQuantities[item.title] || '0';
+            // Retrieve selected quantity from global cart state
+            const currentQty = cartQuantities[item.title] || 0;
 
             const cardMarkup = `
                 <div class="col-sm-6 col-lg-4 mwrap" data-c="${escapeHtml(dataCatAttr)}" data-aos="fade-up">
@@ -130,33 +165,88 @@ async function loadLiveMenu(retries = 10) {
             cardsBuffer.push(cardMarkup);
         });
 
-        // Render all items in one DOM operation
-        container.innerHTML = cardsBuffer.join('');
-
-        // Re-apply active category filter if defined
-        const activeFilter = document.querySelector('.filtbtn.active')?.getAttribute('data-f') || 'all';
-        if (typeof filterMenu === 'function') {
-            filterMenu(activeFilter);
+        if (cardsBuffer.length === 0) {
+            container.innerHTML = `<div class="col-12 text-center py-5" style="color:#888;">No menu items found.</div>`;
+        } else {
+            container.innerHTML = cardsBuffer.join('');
         }
 
-        // Initialise Heart Buttons
-        if (typeof initHeartInteractions === 'function') {
-            initHeartInteractions();
-        }
+        renderPaginationControls(totalPages);
+        container.style.opacity = '1';
+
+        if (typeof initHeartInteractions === 'function') initHeartInteractions();
         
-        // Initialise Price Math
-        if (typeof updateGrandTotal === 'function') {
-            updateGrandTotal();
-        }
+        // Recalculate and maintain Grand Total across page flips
+        updateGrandTotal();
         
-        // Refresh Animations (AOS)
-        if (typeof AOS !== 'undefined') {
-            AOS.refresh();
-        }
+        if (typeof AOS !== 'undefined') AOS.refresh();
 
-    } catch (err) {
-        console.error('Unexpected error loading menu:', err);
+    }, 250);
+}
+
+// Render dynamic pagination buttons
+function renderPaginationControls(totalPages) {
+    let pagContainer = document.getElementById('menuPagination');
+    
+    if (!pagContainer) {
+        const grid = document.getElementById('mgrid');
+        if (!grid) return;
+        pagContainer = document.createElement('div');
+        pagContainer.id = 'menuPagination';
+        pagContainer.style.cssText = 'display:flex; justify-content:center; align-items:center; gap:8px; margin-top:30px; margin-bottom:20px;';
+        grid.parentNode.insertBefore(pagContainer, grid.nextSibling);
     }
+
+    if (totalPages <= 1) {
+        pagContainer.innerHTML = '';
+        return;
+    }
+
+    let buttonsHtml = '';
+
+    buttonsHtml += `
+        <button class="mpag-btn ${currentPage === 1 ? 'disabled' : ''}" 
+                onclick="changePage(${currentPage - 1})" ${currentPage === 1 ? 'disabled' : ''}>
+            <i class="fas fa-chevron-left"></i>
+        </button>
+    `;
+
+    for (let i = 1; i <= totalPages; i++) {
+        buttonsHtml += `
+            <button class="mpag-btn ${i === currentPage ? 'active' : ''}" onclick="changePage(${i})">
+                ${i}
+            </button>
+        `;
+    }
+
+    buttonsHtml += `
+        <button class="mpag-btn ${currentPage === totalPages ? 'disabled' : ''}" 
+                onclick="changePage(${currentPage + 1})" ${currentPage === totalPages ? 'disabled' : ''}>
+            <i class="fas fa-chevron-right"></i>
+        </button>
+    `;
+
+    pagContainer.innerHTML = buttonsHtml;
+}
+
+window.changePage = function(page) {
+    renderMenuPage(page);
+    const container = document.getElementById('mgrid');
+    if (container) {
+        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+};
+
+function filterMenu(category) {
+    document.querySelectorAll('.filtbtn').forEach(btn => {
+        const btnCat = btn.getAttribute('data-f');
+        if (normalizeCat(btnCat) === normalizeCat(category)) {
+            btn.classList.add('active');
+        } else {
+            btn.classList.remove('active');
+        }
+    });
+    renderMenuPage(1);
 }
 
 function initHeartInteractions() {
@@ -175,18 +265,17 @@ function initHeartInteractions() {
     });
 }
 
+// Calculate total using rawMenuItems data + persistent cartQuantities object
 function updateGrandTotal() {
     let total = 0;
-    
-    document.querySelectorAll('.mcard').forEach(card => {
-        let priceText = card.getAttribute('data-price') || "0";
-        priceText = priceText.replace(/[^\d.]/g, ''); 
-        const price = parseFloat(priceText) || 0;
-        
-        const qtySpan = card.querySelector('.mpqnum');
-        const quantity = qtySpan ? parseInt(qtySpan.textContent, 10) : 0;
-        
-        total += price * quantity;
+
+    rawMenuItems.forEach(item => {
+        const qty = cartQuantities[item.title] || 0;
+        if (qty > 0) {
+            let priceText = String(item.price || "0").replace(/[^\d.]/g, '');
+            const price = parseFloat(priceText) || 0;
+            total += price * qty;
+        }
     });
     
     const grandTotalSpan = document.getElementById('grand-total');
@@ -197,32 +286,45 @@ function updateGrandTotal() {
 
 // Global Event Listeners & Initial Load
 document.addEventListener('DOMContentLoaded', () => {
-    // Initial Menu Load
     loadLiveMenu();
 
-    // Consolidated Click Listener (Quantity Buttons & Description Toggle)
-    document.body.addEventListener('click', (event) => {
-        // Quantity Plus
-        if (event.target.classList.contains('mp-plus')) {
-            const qtyContainer = event.target.closest('.mpqty');
-            if (qtyContainer) {
-                const qtyNumSpan = qtyContainer.querySelector('.mpqnum');
-                let currentQty = parseInt(qtyNumSpan.textContent, 10) || 0;
-                qtyNumSpan.textContent = currentQty + 1;
-                updateGrandTotal();
+    let resizeTimer;
+    let lastWidth = window.innerWidth;
+    window.addEventListener('resize', () => {
+        clearTimeout(resizeTimer);
+        resizeTimer = setTimeout(() => {
+            const widthChanged = (lastWidth < 768 && window.innerWidth >= 768) || (lastWidth >= 768 && window.innerWidth < 768);
+            if (widthChanged) {
+                lastWidth = window.innerWidth;
+                renderMenuPage(1);
             }
+        }, 150);
+    });
+
+    // Consolidated Click Listener (Updates global cart state & current card UI)
+    document.body.addEventListener('click', (event) => {
+        const card = event.target.closest('.mcard');
+        const itemTitle = card?.getAttribute('data-title');
+
+        // Quantity Plus
+        if (event.target.classList.contains('mp-plus') && itemTitle) {
+            cartQuantities[itemTitle] = (cartQuantities[itemTitle] || 0) + 1;
+            
+            const qtyNumSpan = card.querySelector('.mpqnum');
+            if (qtyNumSpan) qtyNumSpan.textContent = cartQuantities[itemTitle];
+            
+            updateGrandTotal();
         }
         
         // Quantity Minus
-        if (event.target.classList.contains('mp-minus')) {
-            const qtyContainer = event.target.closest('.mpqty');
-            if (qtyContainer) {
-                const qtyNumSpan = qtyContainer.querySelector('.mpqnum');
-                let currentQty = parseInt(qtyNumSpan.textContent, 10) || 0;
-                if (currentQty > 0) {
-                    qtyNumSpan.textContent = currentQty - 1;
-                    updateGrandTotal();
-                }
+        if (event.target.classList.contains('mp-minus') && itemTitle) {
+            if (cartQuantities[itemTitle] && cartQuantities[itemTitle] > 0) {
+                cartQuantities[itemTitle] -= 1;
+                
+                const qtyNumSpan = card.querySelector('.mpqnum');
+                if (qtyNumSpan) qtyNumSpan.textContent = cartQuantities[itemTitle];
+                
+                updateGrandTotal();
             }
         }
 
@@ -235,26 +337,24 @@ document.addEventListener('DOMContentLoaded', () => {
                 btn.textContent = desc.classList.contains('expanded') ? 'Less' : 'More';
             }
         }
+
+        // Category Filter Button Clicks
+        const filterBtn = event.target.closest('.filtbtn');
+        if (filterBtn) {
+            const cat = filterBtn.getAttribute('data-f');
+            if (cat) filterMenu(cat);
+        }
     });
 
     // Real-Time Search Filter Functionality
     const searchInput = document.getElementById('searchInput');
     if (searchInput) {
-        searchInput.addEventListener('input', (e) => {
-            const term = e.target.value.toLowerCase().trim();
-            document.querySelectorAll('.mwrap').forEach(wrapper => {
-                const card = wrapper.querySelector('.mcard');
-                const title = (card?.getAttribute('data-title') || '').toLowerCase();
-                const desc = (card?.getAttribute('data-desc') || '').toLowerCase();
-                const tags = (card?.getAttribute('data-tags') || '').toLowerCase();
-
-                if (!term || title.includes(term) || desc.includes(term) || tags.includes(term)) {
-                    wrapper.classList.remove('gone');
-                    wrapper.style.opacity = '1';
-                } else {
-                    wrapper.classList.add('gone');
-                }
-            });
+        let searchTimeout;
+        searchInput.addEventListener('input', () => {
+            clearTimeout(searchTimeout);
+            searchTimeout = setTimeout(() => {
+                renderMenuPage(1);
+            }, 200);
         });
     }
 });
