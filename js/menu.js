@@ -231,10 +231,21 @@ function renderPaginationControls(totalPages) {
 
 window.changePage = function(page) {
     renderMenuPage(page);
-    const container = document.getElementById('mgrid');
-    if (container) {
-        container.scrollIntoView({ behavior: 'smooth', block: 'start' });
-    }
+    const container = document.getElementById('menu-filer'); 
+    const navElement = document.getElementById('nav');
+
+    if (container && navElement) {
+        const navHeight = navElement.offsetHeight;
+        
+        // Get where the container sits relative to the top of the whole page
+        const containerTopPosition = container.getBoundingClientRect().top + window.scrollY;
+
+        // Scroll the main window to the container, subtracting the nav height so it isn't blocked
+        window.scrollTo({ 
+        top: containerTopPosition - navHeight, 
+        behavior: 'smooth' 
+        }); 
+    } 
 };
 
 function filterMenu(category) {

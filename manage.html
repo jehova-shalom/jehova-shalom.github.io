@@ -1,37 +1,163 @@
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <title>Admin - Manage Inventory</title>
     <!-- Include Supabase Core SDK Package -->
-        <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2" defer></script>
     <style>
-        body { font-family: sans-serif; background: #f5f5f5; padding: 25px; margin: 0; }
-        .nav-header { max-width: 900px; margin: 0 auto 20px auto; display: flex; justify-content: space-between; align-items: center; }
-        .nav-links a { margin-right: 15px; text-decoration: none; color: #3498db; font-weight: bold; }
-        .grid-container { max-width: 900px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
-        .item-row { background: white; padding: 15px; border-radius: 6px; display: flex; align-items: center; justify-content: space-between; box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-        .item-info { display: flex; align-items: center; gap: 15px; }
-        .item-info img { width: 60px; height: 60px; object-fit: cover; border-radius: 4px; background: #eee; }
-        .item-details h4 { margin: 0 0 4px 0; color: #333; }
-        .item-details span { font-size: 13px; color: #777; background: #eee; padding: 2px 6px; border-radius: 4px; }
-        .item-actions { display: flex; align-items: center; gap: 20px; }
-        
+        body {
+            font-family: sans-serif;
+            background: #f5f5f5;
+            padding: 25px;
+            margin: 0;
+        }
+
+        .nav-header {
+            max-width: 900px;
+            margin: 0 auto 20px auto;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .nav-links a {
+            margin-right: 15px;
+            text-decoration: none;
+            color: #3498db;
+            font-weight: bold;
+        }
+
+        .grid-container {
+            max-width: 900px;
+            margin: 0 auto;
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+        }
+
+        .item-row {
+            background: white;
+            padding: 15px;
+            border-radius: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.05);
+        }
+
+        .item-info {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .item-info img {
+            width: 60px;
+            height: 60px;
+            object-fit: cover;
+            border-radius: 4px;
+            background: #eee;
+        }
+
+        .item-details h4 {
+            margin: 0 0 4px 0;
+            color: #333;
+        }
+
+        .item-details span {
+            font-size: 13px;
+            color: #777;
+            background: #eee;
+            padding: 2px 6px;
+            border-radius: 4px;
+        }
+
+        .item-actions {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
         /* Styled Toggle Switch CSS styling markup element triggers */
-        .switch { position: relative; display: inline-block; width: 46px; height: 24px; }
-        .switch input { opacity: 0; width: 0; height: 0; }
-        .slider { position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0; background-color: #ccc; transition: .3s; border-radius: 24px; }
-        .slider:before { position: absolute; content: ""; height: 16px; width: 16px; left: 4px; bottom: 4px; background-color: white; transition: .3s; border-radius: 50%; }
-        input:checked + .slider { background-color: #2ed573; }
-        input:checked + .slider:before { transform: translateX(22px); }
-        
-        .del-btn { background: #ff4757; color: white; border: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-weight: bold; font-size: 13px; }
-        .del-btn:hover { background: #e03d4b; }
-        .status-txt { font-size: 13px; font-weight: bold; min-width: 90px; text-align: right; }
-        .online { color: #2ed573; }
-        .offline { color: #888; }
+        .switch {
+            position: relative;
+            display: inline-block;
+            width: 46px;
+            height: 24px;
+        }
+
+        .switch input {
+            opacity: 0;
+            width: 0;
+            height: 0;
+        }
+
+        .slider {
+            position: absolute;
+            cursor: pointer;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background-color: #ccc;
+            transition: .3s;
+            border-radius: 24px;
+        }
+
+        .slider:before {
+            position: absolute;
+            content: "";
+            height: 16px;
+            width: 16px;
+            left: 4px;
+            bottom: 4px;
+            background-color: white;
+            transition: .3s;
+            border-radius: 50%;
+        }
+
+        input:checked+.slider {
+            background-color: #2ed573;
+        }
+
+        input:checked+.slider:before {
+            transform: translateX(22px);
+        }
+
+        .del-btn {
+            background: #ff4757;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            font-size: 13px;
+        }
+
+        .del-btn:hover {
+            background: #e03d4b;
+        }
+
+        .status-txt {
+            font-size: 13px;
+            font-weight: bold;
+            min-width: 90px;
+            text-align: right;
+        }
+
+        .online {
+            color: #2ed573;
+        }
+
+        .offline {
+            color: #888;
+        }
     </style>
 </head>
+
 <body>
 
     <div class="nav-header">
@@ -47,24 +173,28 @@
         <p style="text-align:center; color:#666;">Synchronizing live inventory data...</p>
     </div>
 
+    <!-- Hidden global file input for changing images -->
+    <input type="file" id="globalImagePicker" accept="image/*" style="display:none;">
+
     <script>
         const SUPABASE_URL = 'https://obymshlkusqcpbjntvck.supabase.co';
         const SUPABASE_ANON_KEY = 'sb_publishable_bhfbBdHHr2xXHJvXg8H1xg_lpEgJ2uH';
         let _supabase;
+        let currentEditingId = null; // Track which item is being updated
 
-        // Force browser token session authentication checks on layout initialization load
         window.addEventListener('load', async () => {
             if (typeof supabase !== 'undefined') {
                 _supabase = supabase.createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-                
                 const { data: { session } } = await _supabase.auth.getSession();
                 if (!session) {
                     alert("Unauthorized access attempt. Redirecting back to login screen window.");
                     window.location.href = 'login.html';
                     return;
                 }
-                
-                // Fetch inventory array lists 
+
+                // Initialize file input event listener
+                initImagePickerListener();
+                // Fetch inventory array lists
                 fetchInventoryItems();
             }
         });
@@ -72,7 +202,6 @@
         // 1. Download and Render ALL database records regardless of current availability settings
         async function fetchInventoryItems() {
             if (!_supabase) return;
-
             const { data: items, error } = await _supabase
                 .from('menu')
                 .select('*')
@@ -94,26 +223,31 @@
                 const statusLabel = item.available ? 'Available Today' : 'Hidden / Sold Out';
 
                 const rowMarkup = `
-                    <div class="item-row" id="row-${item.id}">
-                        <div class="item-info">
-                            <img src="${item.img}" alt="${item.title}">
-                            <div class="item-details">
-                                <h4>${item.title}</h4>
-                                <span>${item.cat}</span> • <strong>${item.price}</strong>
-                            </div>
-                        </div>
-                        <div class="item-actions">
-                            <div class="status-txt ${statusClass}" id="status-text-${item.id}">${statusLabel}</div>
-                            <!-- Live Toggle Switch -->
-                            <label class="switch">
-                                <input type="checkbox" ${isChecked} onchange="toggleAvailability('${item.id}', this)">
-                                <span class="slider"></span>
-                            </label>
-                            <!-- Delete Button -->
-                            <button class="del-btn" onclick="deleteMenuItem('${item.id}', '${item.title}')">Delete</button>
-                        </div>
+            <div class="item-row" id="row-${item.id}">
+                <div class="item-info">
+                    <img id="img-${item.id}" src="${item.img}" alt="${item.title}">
+                    <div class="item-details">
+                        <h4>${item.title}</h4>
+                        <span>${item.cat}</span> • <strong>${item.price}</strong>
                     </div>
-                `;
+                </div>
+                <div class="item-actions">
+                    <div class="status-txt ${statusClass}" id="status-text-${item.id}">${statusLabel}</div>
+                    
+                    <!-- Live Toggle Switch -->
+                    <label class="switch">
+                        <input type="checkbox" ${isChecked} onchange="toggleAvailability('${item.id}', this)">
+                        <span class="slider"></span>
+                    </label>
+                    
+                    <!-- Edit Image Button -->
+                    <button class="edit-img-btn" onclick="triggerImageEdit('${item.id}')" style="background:#4A90E2; color:white; border:none; padding:6px 12px; border-radius:4px; cursor:pointer; margin-right:5px;">Change Pic</button>
+                    
+                    <!-- Delete Button -->
+                    <button class="del-btn" onclick="deleteMenuItem('${item.id}', '${item.title}')">Delete</button>
+                </div>
+            </div>
+        `;
                 grid.insertAdjacentHTML('beforeend', rowMarkup);
             });
         }
@@ -134,7 +268,6 @@
                 return;
             }
 
-            // Instantly update visual status labels locally on the page
             if (isNowAvailable) {
                 textLabel.textContent = "Available Today";
                 textLabel.className = "status-txt online";
@@ -144,37 +277,107 @@
             }
         }
 
-        // 3. Delete Menu Item Row Handler With Confirmation Dialog Prompt
+        // 3. Trigger Image Selection File Dialog
+        function triggerImageEdit(id) {
+            currentEditingId = id;
+            document.getElementById('globalImagePicker').click();
+        }
+
+        // 4. Handle Image Upload, Old File Deletion, and URL Row Binding
+        function initImagePickerListener() {
+            const picker = document.getElementById('globalImagePicker');
+            picker.addEventListener('change', async (e) => {
+                const file = e.target.files[0]; // Fixed file extraction index
+                if (!file || !currentEditingId) return;
+
+                try {
+                    // Acknowledge action locally via layout changes
+                    const imgElement = document.getElementById(`img-${currentEditingId}`);
+                    if (imgElement) imgElement.style.opacity = '0.5';
+
+                    // 1. Fetch current item info to obtain the old image filename path
+                    const { data: itemData, error: fetchError } = await _supabase
+                        .from('menu')
+                        .select('img, title')
+                        .eq('id', currentEditingId)
+                        .single();
+
+                    if (fetchError) throw new Error("Could not locate existing item record: " + fetchError.message);
+
+                    // 2. Upload the new file to Supabase storage bucket
+                    const cleanTitle = itemData.title.replace(/[^a-zA-Z0-9]/g, '_');
+                    const fileExtension = file.name.split('.').pop();
+                    const newFileName = `${Date.now()}-${cleanTitle}.${fileExtension}`;
+
+                    const { error: uploadError } = await _supabase.storage
+                        .from('menu-images')
+                        .upload(newFileName, file);
+
+                    if (uploadError) throw new Error("Cloud file storage upload failed: " + uploadError.message);
+
+                    // Generate public URL path structures directly matching your setup
+                    const newImageUrl = `${SUPABASE_URL}/storage/v1/object/public/menu-images/${newFileName}`;
+
+                    // 3. Update database row path index to bind new URL link mapping asset
+                    const { error: dbUpdateError } = await _supabase
+                        .from('menu')
+                        .update({ img: newImageUrl })
+                        .eq('id', currentEditingId);
+
+                    if (dbUpdateError) throw dbUpdateError;
+
+                    // 4. Purge old asset file from Supabase storage safely (FIXED LINE HERE)
+                    if (itemData && itemData.img && !itemData.img.includes('placeholder.jpg')) {
+                        const urlParts = itemData.img.split('/');
+                        const oldFileName = urlParts[urlParts.length - 1];
+                        
+                        if (oldFileName && oldFileName !== newFileName) {
+                            await _supabase.storage.from('menu-images').remove([oldFileName]);
+                        }
+                    }
+
+                    // 5. Update layout render properties directly online
+                    if (imgElement) imgElement.src = newImageUrl;
+                    alert(`Image updated successfully for "${itemData.title}".`);
+
+                } catch (err) {
+                    alert("Image modification routine crashed: " + err.message);
+                    console.error(err);
+                } finally {
+                    // Restore visual layout elements safely
+                    const imgElement = document.getElementById(`img-${currentEditingId}`);
+                    if (imgElement) imgElement.style.opacity = '1';
+                    picker.value = ''; // Reset input selection state
+                    currentEditingId = null;
+                }
+            });
+        }
+
+
+        // 5. Delete Menu Item Row Handler With Confirmation Dialog Prompt
         async function deleteMenuItem(id, title) {
             const userConfirmed = confirm(`Are you absolutely sure you want to permanently delete "${title}"? This action will also wipe out its associated food image from cloud storage.`);
             if (!userConfirmed) return;
 
             try {
-                // 1. Fetch the targeted item first to get its stored image URL asset
                 const { data: itemData, error: fetchError } = await _supabase
                     .from('menu')
                     .select('img')
                     .eq('id', id)
-                    .single(); // Grabs just the single matching data row package
+                    .single();
 
                 if (fetchError) throw new Error("Could not find the product record matching this ID: " + fetchError.message);
 
-                // 2. Extract the file name string from the public storage URL
-                if (itemData && itemData.img) {
+                if (itemData && itemData.img && !itemData.img.includes('placeholder.jpg')) {
                     const imgUrl = itemData.img;
-                    
-                    // Splits the URL path segments to isolate the unique file name at the end
-                    // Example URL: https://.../storage/v1/object/public/menu-images/17198304-burger.jpg
                     const urlParts = imgUrl.split('/');
                     const fileName = urlParts[urlParts.length - 1];
 
                     if (fileName) {
                         console.log(`Attempting to purge cloud image file: ${fileName}`);
-                        
-                        // Trigger a delete request to clear out space in your bucket storage
                         const { error: storageDeleteError } = await _supabase.storage
                             .from('menu-images')
-                            .remove([fileName]); // Expects an array listing target files
+                            .remove([fileName]);
 
                         if (storageDeleteError) {
                             console.warn("Storage warning: Could not find or delete the file from your bucket folder. Proceeding with database cleanup. Details: ", storageDeleteError.message);
@@ -184,7 +387,6 @@
                     }
                 }
 
-                // 3. Drop the primary text data row record from your database menu table
                 const { error: dbDeleteError } = await _supabase
                     .from('menu')
                     .delete()
@@ -192,29 +394,21 @@
 
                 if (dbDeleteError) throw dbDeleteError;
 
-                // Animate and remove the layout row container smoothly from the browser dashboard
                 const targetRow = document.getElementById(`row-${id}`);
                 if (targetRow) {
                     targetRow.style.transition = '0.3s';
                     targetRow.style.opacity = '0';
                     setTimeout(() => targetRow.remove(), 300);
                 }
-                
                 alert(`"${title}" and its photo asset have been successfully deleted.`);
-
             } catch (err) {
                 alert("Operation Failed: " + err.message);
                 console.error(err);
             }
         }
         // Logout execution block
-        async function logOutAdmin() {
-            if (_supabase) {
-                await _supabase.auth.signOut();
-                window.location.href = 'login.html';
-            }
-        }
-
+        async function logOutAdmin() { if (_supabase) { await _supabase.auth.signOut(); window.location.href = 'login.html'; } }
     </script>
 </body>
+
 </html>
